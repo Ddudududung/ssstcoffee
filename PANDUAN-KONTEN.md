@@ -1,8 +1,8 @@
 # PANDUAN KONTEN — SSST Coffee Website
 
-Panduan buat owner/tim buat ganti link & nambah gambar **tanpa ngerti kode**.
-Semua file yang perlu diubah ada di **satu file**: `resources/views/landing.blade.php`.
-Cari (Ctrl+F) kata kunci `TODO` — semua titik yang perlu diisi udah ditandai.
+Panduan buat owner/tim buat ganti link, nambah gambar, dan update konten **tanpa ngerti kode**.
+Halaman utama ada di `resources/views/landing.blade.php`; data menu/outlet/produk di database.
+Gambar cukup ditaruh di folder `public/images/...` (lihat aturan nama di bawah).
 
 ---
 
@@ -32,42 +32,83 @@ Nama   : nama produk di database, aturan sama
 ```
 Contoh: `totebag.jpg`, `tumbler-stainless.jpg`
 
-### Foto galeri
-```
-Folder : public/images/gallery/
-```
-Lalu buka `landing.blade.php`, cari `TODO: Ganti setiap div.gallery-item`,
-ganti placeholder dengan blok `<img>` yang contohnya sudah ditulis di situ.
+### Foto galeri (carousel)
+Galeri tidak lagi memakai folder `public/images/gallery/`. Slide diambil dari foto asli yang sudah ada:
+- `public/images/outlets/{nama-outlet}.jpg` (suasana kedai)
+- `public/images/menu/{nama-item}.jpg` (minuman)
+- `public/images/merch/{file}.jpg` (produk)
+
+Daftar slide, urutan, label, dan judulnya diatur di `$galleryPlan` pada
+`app/Http/Controllers/LandingController.php`. Slide hanya muncul kalau file gambarnya ada.
+Kartu ajakan event WhatsApp selalu jadi slide terakhir. Jumlah slide per layar: 1 (HP),
+2 (tablet ≥700px), 3 (desktop ≥1100px).
 
 ### Foto ambience outlet
 ```
 Folder : public/images/outlets/
 Nama   : nama outlet → cibeunying.jpg, buah-batu.jpg, margahayu.jpg, pajajaran.jpg
 ```
-Cari `TODO: Ganti div placeholder ini dengan:` di section Lokasi, ikuti contohnya.
+Foto otomatis dipakai kalau filenya ada; kalau belum ada, kartu tetap tampil tanpa foto.
 
 ### Logo
 Sudah dipakai dari `public/images/logo.png`. Tinggal **timpa file** itu kalau mau ganti
 (rasio persegi/transparan, putih atau hitam — sesuai brand book).
 
+### Gambar hero (ilustrasi panorama interaktif)
+Hero sekarang berupa **satu scene kafe monokrom (line-art)** dengan 6 hotspot interaktif,
+bukan deretan gambar terpisah.
+```
+Doodle asli (sumber)   : public/images/hero/{loc,gallery,story,menu,merch,about}.png
+Dipakai di hero        : public/images/hero/line/{loc,gallery,story,menu,merch,about}.png
+                          (garis putih transparan — latar putih dibuang agar menyatu dengan scene)
+Ruang kafe, counter, lampu, papan menu : SVG inline di resources/views/landing.blade.php
+Posisi 6 hotspot       : public/css/landing.css (.scene-zone--loc ... --about)
+```
+Untuk mengganti gambar, timpa file di folder `public/images/hero/line/` dengan nama yang sama.
+Urutan hotspot: Lokasi → Galeri → Cerita → Menu → Merch → About.
+Di HP/tablet (dan layar pendek) label selalu tampil; di desktop label muncul saat kursor hover
+atau fokus keyboard. Semua hotspot bisa diketuk/diklik untuk lompat ke section terkait.
+
+### Background tiap section
+```
+Folder : public/images/background/
+Nama   : Landing.png (hero), Menu.png, Merch.png, IG SSST.png (galeri),
+         Cerita.png, Outlet.png, About.png (footer)
+```
+Background otomatis dipasang `cover` + rata tengah. Section yang memakai
+background terang (`Menu.png`, `IG SSST.png`, `Cerita.png`) otomatis bertema terang.
+
 ---
 
 ## 2. LINK — edit di `landing.blade.php`
 
-### Link GoFood / GrabFood / ShopeeFood (atas section Menu)
-Cari: `TODO: ganti # dengan URL` → ganti `href="#"` dengan URL asli, contoh:
-```html
-<a href="https://food.grab.com/id/id/restaurant/ssst-coffee-cibeunying/..." ...>
+### Link GoFood / GrabFood / ShopeeFood
+Diisi di database (tabel `outlets`), bukan di file blade. Tiap outlet punya 3 kolom:
+`grabfood_url`, `gofood_url`, `shopeefood_url`.
+
+Buka Laragon Terminal, jalankan `php artisan tinker`, lalu tempel contoh ini (ganti nama
+outlet dan URL-nya):
+```php
+App\Models\Outlet::where('name', 'Pajajaran')->update([
+    'grabfood_url'   => 'https://food.grab.com/id/id/restaurant/ssst-coffee-pajajaran/...',
+    'gofood_url'     => 'https://gofood.co.id/bandung/restaurant/ssst-coffee-pajajaran-...',
+    'shopeefood_url' => 'https://shopee.co.id/universal-link/now-food/shop/...',
+]);
 ```
 
-### Link per outlet (di kartu Lokasi)
-Cari: `TODO: ganti # dengan URL GrabFood/GoFood/ShopeeFood outlet` —
-ada 3 link di tiap kartu outlet, isi sesuai toko tersebut.
+Cara kerja link delivery:
+- Di kartu Lokasi, tombol GrabFood / GoFood / ShopeeFood hanya muncul untuk outlet yang
+  URL-nya sudah diisi. Link langsung membuka halaman outlet di aplikasi/web platform itu.
+- Di section Menu ada blok "Pesan antar via" yang hanya muncul kalau minimal satu outlet
+  punya URL platform tersebut. Tombolnya menggulir pengunjung ke kartu Lokasi (`#outlet`),
+  tempat link asli per outlet berada — bukan langsung checkout.
+- Selama ketiga kolom URL masih kosong, blok di Menu dan tombol di kartu Lokasi tidak tampil.
+- Jam buka outlet diambil dari kolom `opening_hours`; status "Buka sekarang / Tutup" dihitung
+  otomatis dengan zona waktu Bandung (Asia/Jakarta).
 
 ### Link Tokopedia per produk merch
-Cari: `TODO: ganti href dengan URL Tokopedia` — atau lebih gampang:
-isi kolom `tokopedia_url` di tabel `products` (lewat panel admin / database),
-website otomatis memakainya.
+Isi kolom `tokopedia_url` di tabel `products` (lewat panel admin / database).
+Kalau kolom itu kosong, tombol Tokopedia memakai `https://www.tokopedia.com`.
 
 ### Google Maps outlet
 Isi kolom `maps_url` di tabel `outlets` (format bebas, link share Google Maps).
@@ -94,7 +135,9 @@ Setelah itu **hard refresh** browser (Ctrl+F5).
 
 ## 4. CETAK WARNA & FONT (referensi cepat)
 
-- Hitam `#1d1d1f` · Abu gelap `#48484A` · Abu sedang `#737375` · Abu terang `#9F9FA1` · Abu muda `#CACACC` · Putih `#f5f5f7`
+- Tema gelap: latar `#111110`, permukaan `#1d1b18`, teks `#f4f1ea`, teks sekunder `#c9c3b8`, aksen `#e8b27c`
+- Tema terang (Menu, Galeri, Cerita): latar `#f2efe8`, permukaan `#fbf9f4`, teks `#1d1a15`, aksen `#8a4e1b`
+- Status buka: hijau `#6fbf8b` (gelap) / `#2f7d4f` (terang)
 - Judul = Creato Display (ExtraBold/Bold) · Isi = Creato Display (Regular/Medium) · Aksen tulisan tangan = Kopi Susu · Logo/kata kunci = Baligo
 
 ---

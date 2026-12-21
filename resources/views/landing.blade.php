@@ -1,815 +1,936 @@
+@php
+    $iconPaths = [
+        'arrow-right' => '<path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/>',
+        'arrow-up-right' => '<path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>',
+        'chev-left' => '<path d="M10 3.5 5.5 8l4.5 4.5"/>',
+        'chev-right' => '<path d="M6 3.5 10.5 8 6 12.5"/>',
+        'clock' => '<circle cx="8" cy="8" r="5.75"/><path d="M8 5v3.2l2 1.3"/>',
+        'image' => '<rect x="2.5" y="2.5" width="11" height="11" rx="2"/><circle cx="6" cy="6.5" r="1.1"/><path d="m3 11 3-2.8 2.2 2 1.8-1.6 3 2.6"/>',
+        'bag' => '<path d="M3.5 5.5h9l-.8 8H4.3l-.8-8Z"/><path d="M5.7 5.5V4.2a2.3 2.3 0 0 1 4.6 0v1.3"/>',
+        'plus' => '<path d="M8 3.2v9.6M3.2 8h9.6"/>',
+        'minus' => '<path d="M3.2 8h9.6"/>',
+        'close' => '<path d="M4 4l8 8M12 4l-8 8"/>',
+        'trash' => '<path d="M3.5 4.5h9M6.2 4.5V3.2h3.6v1.3M5 4.5l.5 8.3h5l.5-8.3"/>',
+        'check' => '<path d="m3.5 8.2 3 3 6-6.2"/>',
+        'instagram' => '<rect x="2.5" y="2.5" width="11" height="11" rx="3"/><circle cx="8" cy="8" r="2.6"/><circle cx="11.2" cy="4.8" r="0.6" fill="currentColor" stroke="none"/>',
+    ];
+    $icon = fn (string $name) => '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . ($iconPaths[$name] ?? '') . '</svg>';
+    $scribble = '<svg class="scribble" viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M2 8.5C22 2.5 40 10.5 62 5.5S96 3.5 118 7.5"/></svg>';
+    $navItems = ['Home' => '#hero', 'Menu' => '#menu', 'Merch' => '#merch', 'Galeri' => '#gallery', 'Cerita' => '#cerita', 'Lokasi' => '#outlet', 'About' => '#about'];
+    $art = fn (string $key) => isset($sectionBgs[$key]) ? "--art:url('{$sectionBgs[$key]}')" : '';
+    $heroLine = function (string $name) {
+        $path = public_path("images/hero/line/{$name}.png");
+        return asset("images/hero/line/{$name}.png") . (file_exists($path) ? '?v=' . filemtime($path) : '');
+    };
+
+    $firstCat = $categories->first();
+    $defaultItem = $firstCat ? $allItems->firstWhere('cat', $firstCat->slug) : null;
+    $logoUrl = asset('images/logo.png') . (file_exists(public_path('images/logo.png')) ? '?v=' . filemtime(public_path('images/logo.png')) : '');
+@endphp
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SSST Coffee — Coffee Companion / Lifestyle Compliment</title>
-    <meta name="description" content="Titik singgah buat ngopi. Menemani momen di sela aktivitas harian di Bandung.">
+    <title>SSST Coffee — Titik singgah, bukan destinasi</title>
+    <meta name="description" content="SSST Coffee, coffee companion di Bandung. Titik singgah buat ngopi setelah makan, setelah lari, atau sebelum pulang.">
+    <meta name="theme-color" content="#111110">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="SSST Coffee">
-    <meta property="og:description" content="Coffee Companion / Lifestyle Compliment">
-
-    <!-- Web Font Fallbacks & Polish -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Kalam:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta property="og:title" content="SSST Coffee — Coffee Companion / Lifestyle Compliment">
+    <meta property="og:description" content="Titik singgah buat ngopi di sela aktivitas harian. Menu ringkas, empat kedai di Bandung, dan merch resmi langsung di website.">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="stylesheet" href="{{ asset('css/landing.css') }}">
+
+    <link rel="stylesheet" href="{{ asset('css/landing.css') }}?v={{ filemtime(public_path('css/landing.css')) }}">
 </head>
-<body x-data="{
-    navScrolled: false,
-    mobileMenuOpen: false,
-    init() {
-        window.addEventListener('scroll', () => {
-            this.navScrolled = window.scrollY > 40;
-            const nav = document.getElementById('site-nav');
-            if (nav) nav.classList.toggle('scrolled', window.scrollY > 40);
-        });
-        // Spotlight mengikuti kursor di atas ilustrasi hero
-        const stage = document.getElementById('illo-stage');
-        if (stage) {
-            stage.addEventListener('mousemove', (e) => {
-                const r = stage.getBoundingClientRect();
-                stage.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
-                stage.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
-            });
-        }
-        // Tutup mobile menu saat resize ke desktop
-        window.addEventListener('resize', () => {
-            if (window.innerWidth > 900 && this.mobileMenuOpen) {
-                this.closeMobileMenu();
-            }
-        });
-    },
-    toggleMobileMenu() {
-        this.mobileMenuOpen = !this.mobileMenuOpen;
-        document.body.classList.toggle('nav-open', this.mobileMenuOpen);
-    },
-    closeMobileMenu() {
-        this.mobileMenuOpen = false;
-        document.body.classList.remove('nav-open');
-    },
-    scrollTo(selector) {
-        const el = document.querySelector(selector);
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }
-}">
+<body>
+    <a class="skip-link" href="#main">Lewati ke konten</a>
 
-{{-- ═══════════════════════════════════════════════
-     NAVIGATION — FIXED FLOATING
-═══════════════════════════════════════════════ --}}
-<nav id="site-nav" class="glass">
-    <div class="nav-inner">
+    {{-- ═══════════ NAVIGATION ═══════════ --}}
+    <header id="site-nav" class="site-nav" data-nav>
+        <div class="nav-inner wrap">
+            <a href="#hero" class="nav-logo" aria-label="SSST Coffee — ke atas">
+                <img src="{{ $logoUrl }}" alt="SSST Coffee" width="110" height="38">
+            </a>
 
-        {{-- Logo — ganti file di public/images/logo.png --}}
-        <a href="#" class="nav-logo" aria-label="SSST Coffee — ke atas">
-            <img src="{{ asset('images/logo.png') }}" alt="SSST Coffee" style="height: 38px; width: auto; display: block;">
-        </a>
+            <nav class="nav-links" aria-label="Navigasi utama">
+                @foreach ($navItems as $label => $href)
+                    <a class="nav-link" href="{{ $href }}" data-nav-link>{{ $label }}</a>
+                @endforeach
+            </nav>
 
-        {{-- Links (desktop) --}}
-        <ul class="nav-links">
-            <li><a href="#hero">Home</a></li>
-            <li><a href="#menu">Menu</a></li>
-            <li><a href="#merch">Merch</a></li>
-            <li><a href="#gallery">Galeri</a></li>
-            <li><a href="#cerita">Cerita</a></li>
-            <li><a href="#outlet">Lokasi</a></li>
-            <li><a href="#about">About</a></li>
-        </ul>
+            <span class="nav-tagline">#AlwaySSST</span>
 
-        {{-- Tagline pill (desktop only) --}}
-        <span class="nav-tagline">#AlwaySSST</span>
+            <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="nav-sheet" aria-label="Buka menu">
+                <span class="nav-toggle__bar"></span>
+                <span class="nav-toggle__bar"></span>
+            </button>
+        </div>
+        <div class="nav-progress" aria-hidden="true"><span data-nav-progress></span></div>
+    </header>
 
-        {{-- Burger button (mobile only) --}}
-        <button
-            id="nav-burger"
-            class="nav-burger"
-            aria-label="Buka menu navigasi"
-            :aria-expanded="mobileMenuOpen"
-            :class="mobileMenuOpen ? 'open' : ''"
-            @click="toggleMobileMenu()"
-        >
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
-
-    </div>
-
-    {{-- Mobile Menu Drawer --}}
-    <div
-        id="nav-mobile-menu"
-        class="nav-mobile-menu"
-        role="dialog"
-        aria-label="Menu navigasi"
-        x-cloak
-        x-show="mobileMenuOpen"
-        x-transition:enter="menu-slide-enter-active"
-        x-transition:enter-start="menu-slide-enter-start"
-        x-transition:enter-end="menu-slide-enter-end"
-        x-transition:leave="menu-slide-leave-active"
-        x-transition:leave-start="menu-slide-leave-start"
-        x-transition:leave-end="menu-slide-leave-end"
-        @keydown.escape.window="closeMobileMenu()"
-    >
-        <a href="#hero"    @click="closeMobileMenu()">Home</a>
-        <a href="#menu"    @click="closeMobileMenu()">Menu</a>
-        <a href="#merch"   @click="closeMobileMenu()">Merch</a>
-        <a href="#gallery" @click="closeMobileMenu()">Galeri</a>
-        <a href="#cerita"  @click="closeMobileMenu()">Cerita</a>
-        <a href="#outlet"  @click="closeMobileMenu()">Lokasi</a>
-        <a href="#about"   @click="closeMobileMenu()">About</a>
-        <p class="nav-mobile-tagline">#AlwaySSST</p>
-    </div>
-</nav>
-
-
-{{-- ═══════════════════════════════════════════════
-     01 · HERO — INTERACTIVE HOTSPOT ILLUSTRATION
-═══════════════════════════════════════════════ --}}
-<section id="hero" style="padding-top: 68px; background: var(--black); border-bottom: 1px solid var(--border);">
-    <div class="section-wrap" style="padding-top: 4rem; padding-bottom: 4rem;">
-
-        {{-- Eyebrow --}}
-        <p class="t-label c-mid" style="margin-bottom: 1.25rem;">Coffee Companion / Lifestyle Compliment</p>
-
-        {{-- Hero headline — judul Creato, "SSST." sebagai kata kunci pakai Baligo (brand book) --}}
-        <h1 class="t-hero c-white" style="margin-bottom: 1.5rem; max-width: 14ch;">
-            Start<br>with <span class="f-display">SSST.</span>
-        </h1>
-
-        <p class="t-body c-light" style="max-width: 52ch; margin-bottom: 3rem;">
-            Titik singgah buat ngopi. Setelah makan, setelah lari, atau sebelum pulang.<br>
-            Gambar di bawah ini adalah isi web-nya — arahkan kursor, bagian yang menyala bisa diklik:
-            <span class="c-white" style="font-weight:600;">Menu · Merch · Galeri · Cerita · Lokasi · About</span>
-        </p>
-
-        {{-- ── ILLUSTRATION STAGE — full-bleed, tiap zona = satu section web ── --}}
-        <div style="margin-bottom: 3rem; margin-left: calc(-1 * min(1.5rem, max(0px, (100vw - 1320px) / -2))); margin-right: calc(-1 * min(1.5rem, max(0px, (100vw - 1320px) / -2)));">
-            {{-- Scrollable on mobile --}}
-            <div style="overflow-x: auto;" class="no-scrollbar">
-                <div id="illo-stage" style="position: relative; min-width: 1100px; aspect-ratio: 1400 / 480;">
-
-                    {{-- ── ILLUSTRATION (SVG vector scene — kiri→kanan: Lokasi, Galeri, Cerita, Menu, Merch, About) ── --}}
-                    <svg style="width:100%; height:100%; display:block;" viewBox="0 0 1400 480" preserveAspectRatio="xMidYMax meet" fill="none" xmlns="http://www.w3.org/2000/svg">
-
-                        {{-- Ground --}}
-                        <line x1="30" y1="430" x2="1370" y2="430" stroke="#2e2e2c" stroke-width="2"/>
-
-                        {{-- ░░ ZONA 1 · LOKASI — kedai + pin peta → section #outlet ░░ --}}
-                        <g class="illo" tabindex="0" role="button" aria-label="Lokasi kedai SSST"
-                           @click="scrollTo('#outlet')" @keydown.enter="scrollTo('#outlet')">
-                            {{-- Map pin melayang --}}
-                            <g class="bob">
-                                <circle cx="180" cy="96" r="15" fill="#212120" stroke="#f4f4f0" stroke-width="2.5"/>
-                                <polygon points="171,103 189,103 180,124" fill="#212120" stroke="#f4f4f0" stroke-width="2.5"/>
-                                <circle cx="180" cy="96" r="5" fill="#f4f4f0"/>
-                            </g>
-                            <line x1="180" y1="124" x2="180" y2="140" stroke="#2e2e2c" stroke-width="2" stroke-dasharray="4 4"/>
-                            {{-- Signboard --}}
-                            <rect x="95" y="140" width="170" height="34" rx="5" fill="#1a1a18" stroke="#f4f4f0" stroke-width="2"/>
-                            <text x="180" y="163" fill="#f4f4f0" font-family="'Creato Display',sans-serif" font-weight="800" font-size="15" text-anchor="middle" letter-spacing="1">ssst coffee</text>
-                            {{-- Awning --}}
-                            <polygon points="60,208 300,208 282,174 78,174" fill="#212120" stroke="#f4f4f0" stroke-width="2.5"/>
-                            <line x1="108" y1="174" x2="94" y2="208" stroke="#f4f4f0" stroke-width="1.5"/>
-                            <line x1="146" y1="174" x2="132" y2="208" stroke="#f4f4f0" stroke-width="1.5"/>
-                            <line x1="180" y1="174" x2="180" y2="208" stroke="#f4f4f0" stroke-width="1.5"/>
-                            <line x1="214" y1="174" x2="200" y2="208" stroke="#f4f4f0" stroke-width="1.5"/>
-                            <line x1="252" y1="174" x2="238" y2="208" stroke="#f4f4f0" stroke-width="1.5"/>
-                            {{-- Building --}}
-                            <rect x="75" y="208" width="210" height="222" fill="#1a1a18" stroke="#f4f4f0" stroke-width="2.5"/>
-                            {{-- Window --}}
-                            <rect x="92" y="232" width="82" height="72" fill="#212120" stroke="#f4f4f0" stroke-width="2"/>
-                            <line x1="133" y1="232" x2="133" y2="304" stroke="#f4f4f0" stroke-width="1.5"/>
-                            <line x1="92" y1="268" x2="174" y2="268" stroke="#f4f4f0" stroke-width="1.5"/>
-                            {{-- Door --}}
-                            <rect x="200" y="236" width="62" height="194" fill="#212120" stroke="#f4f4f0" stroke-width="2"/>
-                            <circle cx="212" cy="330" r="3.5" fill="#f4f4f0"/>
-                            {{-- Chip label --}}
-                            <g class="illo-label">
-                                <rect x="95" y="30" width="170" height="32" rx="16" fill="#f4f4f0"/>
-                                <text x="180" y="52" text-anchor="middle" font-family="'Creato Display',sans-serif" font-weight="700" font-size="14" fill="#111110">Lokasi →</text>
-                            </g>
-                        </g>
-
-                        {{-- ░░ ZONA 2 · GALERI — polaroid di tali → section #gallery ░░ --}}
-                        <g class="illo" tabindex="0" role="button" aria-label="Galeri foto"
-                           @click="scrollTo('#gallery')" @keydown.enter="scrollTo('#gallery')">
-                            {{-- Tali --}}
-                            <path d="M330,130 Q450,170 570,130" stroke="#737370" stroke-width="2" fill="none"/>
-                            {{-- Polaroid 1 --}}
-                            <g class="swing">
-                                <line x1="372" y1="146" x2="372" y2="168" stroke="#737370" stroke-width="2"/>
-                                <rect x="337" y="168" width="70" height="86" rx="3" fill="#f4f4f0"/>
-                                <rect x="344" y="176" width="56" height="46" fill="#212120"/>
-                                <polyline points="348,214 360,198 370,210 378,202 396,218" stroke="#737370" stroke-width="2" fill="none"/>
-                                <circle cx="354" cy="188" r="3" fill="#737370"/>
-                                <line x1="348" y1="234" x2="392" y2="234" stroke="#737370" stroke-width="2.5" stroke-linecap="round"/>
-                            </g>
-                            {{-- Polaroid 2 (miring) --}}
-                            <g class="swing d2" transform="rotate(-5 450 150)">
-                                <line x1="450" y1="158" x2="450" y2="180" stroke="#737370" stroke-width="2"/>
-                                <rect x="415" y="180" width="70" height="86" rx="3" fill="#f4f4f0"/>
-                                <rect x="422" y="188" width="56" height="46" fill="#212120"/>
-                                <circle cx="440" cy="205" r="9" fill="none" stroke="#737370" stroke-width="2"/>
-                                <circle cx="460" cy="212" r="6" fill="none" stroke="#737370" stroke-width="2"/>
-                                <line x1="426" y1="246" x2="470" y2="246" stroke="#737370" stroke-width="2.5" stroke-linecap="round"/>
-                            </g>
-                            {{-- Polaroid 3 (miring kanan) --}}
-                            <g class="swing d3" transform="rotate(4 528 146)">
-                                <line x1="528" y1="144" x2="528" y2="166" stroke="#737370" stroke-width="2"/>
-                                <rect x="493" y="166" width="70" height="86" rx="3" fill="#f4f4f0"/>
-                                <rect x="500" y="174" width="56" height="46" fill="#212120"/>
-                                <path d="M506,210 Q520,192 534,210" stroke="#737370" stroke-width="2" fill="none"/>
-                                <line x1="506" y1="232" x2="550" y2="232" stroke="#737370" stroke-width="2.5" stroke-linecap="round"/>
-                            </g>
-                            {{-- Chip label --}}
-                            <g class="illo-label">
-                                <rect x="365" y="60" width="170" height="32" rx="16" fill="#f4f4f0"/>
-                                <text x="450" y="82" text-anchor="middle" font-family="'Creato Display',sans-serif" font-weight="700" font-size="14" fill="#111110">Galeri →</text>
-                            </g>
-                        </g>
-
-                        {{-- ░░ ZONA 3 · CERITA — orang baca jurnal → section #cerita ░░ --}}
-                        <g class="illo" tabindex="0" role="button" aria-label="Cerita SSST"
-                           @click="scrollTo('#cerita')" @keydown.enter="scrollTo('#cerita')">
-                            {{-- Speech bubble */}
-                            <g class="bob d2">
-                                <rect x="600" y="120" width="76" height="40" rx="12" fill="#212120" stroke="#f4f4f0" stroke-width="2"/>
-                                <circle cx="622" cy="140" r="2.5" fill="#f4f4f0"/>
-                                <circle cx="638" cy="140" r="2.5" fill="#f4f4f0"/>
-                                <circle cx="654" cy="140" r="2.5" fill="#f4f4f0"/>
-                                <polygon points="622,160 636,160 624,174" fill="#212120" stroke="#f4f4f0" stroke-width="2"/>
-                            </g>
-                            {{-- Orang duduk bersila --}}
-                            <circle cx="648" cy="212" r="14" fill="#1a1a18" stroke="#f4f4f0" stroke-width="2.5"/>
-                            <line x1="638" y1="208" x2="658" y2="208" stroke="#f4f4f0" stroke-width="2"/>
-                            <circle cx="644" cy="213" r="1.5" fill="#f4f4f0"/>
-                            <circle cx="652" cy="213" r="1.5" fill="#f4f4f0"/>
-                            <path d="M648,226 C630,226 626,250 630,272" stroke="#f4f4f0" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-                            {{-- Kaki bersila --}}
-                            <path d="M634,320 C640,306 656,306 662,320" stroke="#f4f4f0" stroke-width="3" stroke-linecap="round" fill="none"/>
-                            <path d="M628,326 C638,314 658,314 668,326" stroke="#f4f4f0" stroke-width="3" stroke-linecap="round" fill="none"/>
-                            {{-- Buku terbuka di pangkuan --}}
-                            <polygon points="608,290 644,278 644,312 608,322" fill="#f4f4f0" stroke="#111110" stroke-width="1.5"/>
-                            <polygon points="680,290 644,278 644,312 680,322" fill="#f4f4f0" stroke="#111110" stroke-width="1.5"/>
-                            <line x1="644" y1="278" x2="644" y2="312" stroke="#111110" stroke-width="1.5"/>
-                            <line x1="620" y1="292" x2="636" y2="288" stroke="#737370" stroke-width="1.5"/>
-                            <line x1="620" y1="300" x2="636" y2="296" stroke="#737370" stroke-width="1.5"/>
-                            <line x1="652" y1="288" x2="668" y2="292" stroke="#737370" stroke-width="1.5"/>
-                            {{-- Chip label --}}
-                            <g class="illo-label">
-                                <rect x="580" y="52" width="160" height="32" rx="16" fill="#f4f4f0"/>
-                                <text x="660" y="74" text-anchor="middle" font-family="'Creato Display',sans-serif" font-weight="700" font-size="14" fill="#111110">Cerita →</text>
-                            </g>
-                        </g>
-
-                        {{-- ░░ ZONA 4 · MENU — cup SSST besar (pusat) → section #menu ░░ --}}
-                        <g class="illo" tabindex="0" role="button" aria-label="Menu kopi SSST"
-                           @click="scrollTo('#menu')" @keydown.enter="scrollTo('#menu')">
-                            {{-- Steam (animated) --}}
-                            <g class="steam" fill="none" stroke="#737370" stroke-width="2.5" stroke-linecap="round">
-                                <path d="M818,148 Q823,136 818,124"/>
-                                <path d="M848,144 Q853,132 848,120"/>
-                                <path d="M878,148 Q883,136 878,124"/>
-                            </g>
-                            {{-- Lid --}}
-                            <rect x="800" y="162" width="96" height="15" rx="5" fill="#212120" stroke="#f4f4f0" stroke-width="2.5"/>
-                            {{-- Body --}}
-                            <path d="M812,177 L884,177 L872,415 L824,415 Z" fill="#2a2a28" stroke="#f4f4f0" stroke-width="2.5"/>
-                            <text x="848" y="310" fill="#f4f4f0" font-family="'Creato Display',sans-serif" font-weight="900" font-size="24" text-anchor="middle" letter-spacing="-0.5">ssst</text>
-                            {{-- Biji kopi kecil di kaki cup --}}
-                            <ellipse cx="786" cy="408" rx="7" ry="11" transform="rotate(25 786 408)" stroke="#737370" stroke-width="1.5"/>
-                            <ellipse cx="912" cy="412" rx="7" ry="11" transform="rotate(-20 912 412)" stroke="#737370" stroke-width="1.5"/>
-                            {{-- Chip label --}}
-                            <g class="illo-label">
-                                <rect x="770" y="52" width="160" height="32" rx="16" fill="#f4f4f0"/>
-                                <text x="850" y="74" text-anchor="middle" font-family="'Creato Display',sans-serif" font-weight="700" font-size="14" fill="#111110">Menu →</text>
-                            </g>
-                        </g>
-
-                        {{-- ░░ ZONA 5 · MERCH — rak gantung: kaos, totebag, tumbler → section #merch ░░ --}}
-                        <g class="illo" tabindex="0" role="button" aria-label="Merchandise SSST"
-                           @click="scrollTo('#merch')" @keydown.enter="scrollTo('#merch')">
-                            {{-- Rak --}}
-                            <line x1="975" y1="256" x2="975" y2="430" stroke="#f4f4f0" stroke-width="3.5"/>
-                            <line x1="1145" y1="256" x2="1145" y2="430" stroke="#f4f4f0" stroke-width="3.5"/>
-                            <line x1="968" y1="256" x2="1152" y2="256" stroke="#f4f4f0" stroke-width="3.5" stroke-linecap="round"/>
-                            {{-- Hanger + kaos --}}
-                            <g class="swing">
-                                <line x1="1030" y1="256" x2="1030" y2="278" stroke="#f4f4f0" stroke-width="2"/>
-                                <path d="M1030,282 C1018,286 1012,296 1012,308 L1048,308 C1048,296 1042,286 1030,282 Z" fill="#212120" stroke="#f4f4f0" stroke-width="2.5"/>
-                                <text x="1030" y="304" text-anchor="middle" font-family="'Creato Display',sans-serif" font-weight="900" font-size="11" fill="#f4f4f0">ssst</text>
-                            </g>
-                            {{-- Totebag digantung --}}
-                            <g class="swing d2">
-                                <path d="M1105,256 C1105,272 1105,268 1105,278" stroke="#f4f4f0" stroke-width="2"/>
-                                <path d="M1092,280 C1092,268 1118,268 1118,280" stroke="#f4f4f0" stroke-width="2.5" fill="none"/>
-                                <path d="M1084,280 L1126,280 L1122,352 L1088,352 Z" fill="#212120" stroke="#f4f4f0" stroke-width="2.5"/>
-                                <circle cx="1097" cy="308" r="2" fill="#f4f4f0"/>
-                                <circle cx="1113" cy="308" r="2" fill="#f4f4f0"/>
-                                <path d="M1099,318 Q1105,323 1111,318" stroke="#f4f4f0" stroke-width="1.5" fill="none"/>
-                            </g>
-                            {{-- Tumbler di tanah --}}
-                            <rect x="1158" y="376" width="18" height="46" rx="6" fill="#212120" stroke="#f4f4f0" stroke-width="2.5"/>
-                            <rect x="1161" y="368" width="12" height="10" rx="3" fill="#f4f4f0"/>
-                            {{-- Chip label --}}
-                            <g class="illo-label">
-                                <rect x="980" y="52" width="160" height="32" rx="16" fill="#f4f4f0"/>
-                                <text x="1060" y="74" text-anchor="middle" font-family="'Creato Display',sans-serif" font-weight="700" font-size="14" fill="#111110">Merch →</text>
-                            </g>
-                        </g>
-
-                        {{-- ░░ ZONA 6 · ABOUT — orang selfie (sosmed) → footer #about ░░ --}}
-                        <g class="illo" tabindex="0" role="button" aria-label="Tentang SSST & sosial media"
-                           @click="scrollTo('#about')" @keydown.enter="scrollTo('#about')">
-                            {{-- Orang berdiri membelakangi (selfie) --}}
-                            <circle cx="1235" cy="196" r="14" fill="#1a1a18" stroke="#f4f4f0" stroke-width="2.5"/>
-                            <path d="M1224,192 C1227,183 1243,183 1246,192" fill="#f4f4f0"/>
-                            <line x1="1235" y1="210" x2="1235" y2="290" stroke="#f4f4f0" stroke-width="3.5" stroke-linecap="round"/>
-                            {{-- Lengan pegang HP --}}
-                            <polyline points="1235,228 1272,222 1296,206" stroke="#f4f4f0" stroke-width="3" stroke-linecap="round" fill="none"/>
-                            <rect x="1288" y="188" width="26" height="42" rx="5" fill="#212120" stroke="#f4f4f0" stroke-width="2.5"/>
-                            <circle cx="1301" cy="196" r="2.5" fill="#f4f4f0"/>
-                            {{-- Kaki --}}
-                            <line x1="1235" y1="290" x2="1222" y2="352" stroke="#f4f4f0" stroke-width="3" stroke-linecap="round"/>
-                            <line x1="1235" y1="290" x2="1250" y2="352" stroke="#f4f4f0" stroke-width="3" stroke-linecap="round"/>
-                            <rect x="1212" y="350" width="20" height="8" rx="3" fill="#f4f4f0"/>
-                            <rect x="1244" y="350" width="20" height="8" rx="3" fill="#f4f4f0"/>
-                            {{-- Love / like melayang (animated) --}}
-                            <g class="heart" fill="#f4f4f0">
-                                <path d="M1326,150 C1326,142 1318,142 1318,150 C1318,142 1310,142 1310,150 C1310,158 1318,164 1318,164 C1318,164 1326,158 1326,150 Z" transform="scale(1.15) translate(-46,-22)"/>
-                            </g>
-                            <g class="heart d2" fill="none" stroke="#f4f4f0" stroke-width="2">
-                                <path d="M1356,112 C1356,106 1350,106 1350,112 C1350,106 1344,106 1344,112 C1344,118 1350,122 1350,122 C1350,122 1356,118 1356,112 Z"/>
-                            </g>
-                            {{-- Sparkle --}}
-                            <path d="M1330,80 L1330,92 M1324,86 L1336,86" stroke="#737370" stroke-width="2" stroke-linecap="round"/>
-                            {{-- Chip label --}}
-                            <g class="illo-label">
-                                <rect x="1215" y="52" width="160" height="32" rx="16" fill="#f4f4f0"/>
-                                <text x="1295" y="74" text-anchor="middle" font-family="'Creato Display',sans-serif" font-weight="700" font-size="14" fill="#111110">About →</text>
-                            </g>
-                        </g>
-
-                        {{-- ░░ Ambient: beans floating + burung + semak kecil ░░ --}}
-                        <g class="beans" opacity="0.18" stroke="#f4f4f0" stroke-width="1.5" fill="none">
-                            <ellipse cx="360" cy="330" rx="7" ry="11" transform="rotate(25 360 330)"/>
-                            <path d="M360 320 Q356 330 360 340"/>
-                            <ellipse cx="760" cy="90" rx="7" ry="11" transform="rotate(-30 760 90)"/>
-                            <path d="M760 80 Q764 90 760 100"/>
-                            <ellipse cx="1180" cy="140" rx="6" ry="10" transform="rotate(40 1180 140)"/>
-                        </g>
-                        <path d="M960,70 Q966,62 972,70 Q978,62 984,70" stroke="#737370" stroke-width="2" fill="none"/>
-                        <path d="M300,420 Q306,412 312,420 Q318,412 324,420" stroke="#737370" stroke-width="2" fill="none"/>
-                        <g stroke="#737370" stroke-width="2" stroke-linecap="round">
-                            <line x1="705" y1="430" x2="705" y2="418"/>
-                            <line x1="711" y1="430" x2="714" y2="420"/>
-                            <line x1="699" y1="430" x2="696" y2="420"/>
-                        </g>
-
-                    </svg>
-
-                    {{-- ── Cursor spotlight — glow mengikuti kursor ── --}}
-                    <div class="spotlight" aria-hidden="true"></div>
+    <div id="nav-sheet" class="nav-sheet" data-nav-sheet aria-hidden="true" inert>
+        <div class="nav-sheet__inner wrap">
+            <div class="nav-sheet__links">
+                @foreach ($navItems as $label => $href)
+                    <a class="nav-sheet__link" href="{{ $href }}">
+                        <span>{{ $label }}</span>
+                    </a>
+                @endforeach
+            </div>
+            <div class="nav-sheet__foot">
+                <p class="nav-sheet__note">Titik singgah, bukan destinasi.</p>
+                <div class="nav-sheet__meta">
+                    <a class="chip" href="https://instagram.com/ssstcoffee" target="_blank" rel="noopener">Instagram {!! $icon('arrow-up-right') !!}</a>
+                    <a class="chip" href="https://wa.me/6287156178190" target="_blank" rel="noopener">WhatsApp {!! $icon('arrow-up-right') !!}</a>
                 </div>
             </div>
         </div>
-
     </div>
-</section>
 
+    <div id="smooth-wrapper">
+        <div id="smooth-content">
+    <main id="main">
 
-{{-- ═══════════════════════════════════════════════
-     02 · MENU
-═══════════════════════════════════════════════ --}}
-<section id="menu" class="theme-light"
-    x-data="{
-        activeTab: '{{ $categories->first()->slug ?? 'coffee' }}',
-        sel: 0,
-        imgOk: true,
-        items: {{ Js::from($allItems) }},
-        get visible() { return this.items.filter(i => i.cat === this.activeTab); },
-        get cur() { return this.items[this.sel]; }
-    }"
-    style="padding: 6rem 0; background: var(--black); border-bottom: 1px solid var(--border);">
-    <div class="section-wrap">
-        <div class="menu-split">
+        {{-- ═══════════ 01 · HERO ═══════════ --}}
+        <section id="hero" class="hero section-bg theme-dark" style="{{ $art('hero') }}">
+            <div class="section-art" aria-hidden="true"></div>
 
-            {{-- KIRI — foto item yang dipilih (klik item di kanan untuk ganti) --}}
-            <div class="menu-photo">
-                {{-- Foto otomatis dari public/images/menu/{nama-item}.jpg/png/webp --}}
-                <img x-show="cur && cur.img && imgOk" :src="cur && cur.img" :alt="cur ? cur.name : 'SSST Coffee'"
-                     style="width:100%; height:100%; object-fit:cover; display:block;"
-                     x-on:error="imgOk = false" x-on:load="imgOk = true">
-                <div class="img-placeholder" x-show="!cur || !cur.img || !imgOk" style="height:100%;">
-                    <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9l4-4 4 4 4-4 4 4"/><circle cx="8" cy="15" r="2"/></svg>
-                    <span x-text="cur ? 'Foto: ' + cur.name : 'Foto lini produk SSST'"></span>
-                </div>
-                <p class="menu-photo-label f-accent" x-text="cur ? cur.name + '.' : 'Lini produk SSST.'"></p>
-            </div>
-
-            {{-- KANAN — katalog menu --}}
-            <div class="menu-catalog">
-
-                {{-- Header --}}
-                <div style="display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 2.5rem;">
-                    <div>
-                        <p class="t-label c-mid" style="margin-bottom: 0.75rem;">Menu</p>
-                        <h2 class="t-h1 c-white">Ringkas,<br>familiar.</h2>
+            <div class="hero-inner">
+                <div class="hero-copy wrap">
+                    <div class="hero-head">
+                        <p class="eyebrow hero-eyebrow">Coffee Companion / Lifestyle Compliment</p>
+                        <h1 class="hero-title">
+                            <span class="line"><span class="line__in">Start</span></span>
+                            <span class="line"><span class="line__in hero-title__row">with <img class="hero-title__logo" src="{{ $logoUrl }}" alt="SSST" width="220" height="76"></span></span>
+                        </h1>
+                        {!! $scribble !!}
                     </div>
+                </div>
 
-                    {{-- Delivery Partners --}}
-                    <div>
-                        <p class="t-label c-mid" style="margin-bottom: 0.75rem;">Pesan antar via</p>
-                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
-                            {{-- TODO: ganti # dengan URL GrabFood outlet --}}
-                            <a href="#" target="_blank" rel="noopener" class="partner-badge">
-                                <span style="width:8px; height:8px; border-radius:50%; background:#00b14f; flex-shrink:0;"></span>
-                                GrabFood
-                            </a>
-                            {{-- TODO: ganti # dengan URL GoFood outlet --}}
-                            <a href="#" target="_blank" rel="noopener" class="partner-badge">
-                                <span style="width:8px; height:8px; border-radius:50%; background:#e62129; flex-shrink:0;"></span>
-                                GoFood
-                            </a>
-                            {{-- TODO: ganti # dengan URL ShopeeFood outlet --}}
-                            <a href="#" target="_blank" rel="noopener" class="partner-badge">
-                                <span style="width:8px; height:8px; border-radius:50%; background:#f05123; flex-shrink:0;"></span>
-                                ShopeeFood
-                            </a>
+                {{-- Peta kafe: SVG ruang + 6 hotspot doodle --}}
+                <div id="illo-stage" class="hero-scene no-scrollbar" role="group" aria-label="Peta ilustrasi kedai SSST">
+                    <div class="hero-stage" data-hero-stage>
+
+                        {{-- Ruang kafe versi lanskap (desktop + scrollable mobile) --}}
+                        <svg class="hero-room hero-room--land" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+                            <defs>
+                                <filter id="room-rough-land" x="-4%" y="-4%" width="108%" height="108%">
+                                    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="9" result="noise"/>
+                                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+                                </filter>
+                            </defs>
+                            <g filter="url(#room-rough-land)" fill="none" stroke="#F4F1EA" stroke-linecap="round" stroke-linejoin="round">
+                                {{-- COUNTER (full-bleed horizontal extensions) --}}
+                                <g stroke-width="7">
+                                    <path class="js-draw" d="M -900 440 H 1200"/>
+                                    <path d="M -900 560 H 2340"/>
+                                    <path d="M 2 440 V 560"/>
+                                    <path d="M 1198 440 V 560"/>
+                                </g>
+                                <g stroke-width="3" opacity="0.5">
+                                    <path d="M -900 451 H 1200"/>
+                                    <path d="M -600 452 V 555"/>
+                                    <path d="M -450 452 V 555"/>
+                                    <path d="M -300 452 V 555"/>
+                                    <path d="M -150 452 V 555"/>
+                                    <path d="M 150 452 V 555"/>
+                                    <path d="M 300 452 V 555"/>
+                                    <path d="M 450 452 V 555"/>
+                                    <path d="M 600 452 V 555"/>
+                                    <path d="M 750 452 V 555"/>
+                                    <path d="M 900 452 V 555"/>
+                                    <path d="M 1050 452 V 555"/>
+                                </g>
+
+                                {{-- MEJA KANAN --}}
+                                <path d="M 1235 470 H 1432" stroke-width="6"/>
+                                <path d="M 1250 470 V 556" stroke-width="5"/>
+                                <path d="M 1416 470 V 556" stroke-width="5"/>
+                                <path d="M 1250 526 H 1416" stroke-width="3" opacity="0.5"/>
+                                <path d="M 1240 548 H 1428 Q 1434 548 1434 554 Q 1434 560 1428 560 H 1240 Q 1234 560 1234 554 Q 1234 548 1240 548 Z" stroke-width="2" opacity="0.3"/>
+                                <circle cx="1212" cy="516" r="20" stroke-width="4"/>
+                                <path d="M 1197 530 L 1192 560" stroke-width="4"/>
+                                <path d="M 1227 530 L 1232 560" stroke-width="4"/>
+
+                                {{-- BINGKAI LOKASI --}}
+                                <g opacity="0.42">
+                                    <path d="M 170 141 V 165" stroke-width="2"/>
+                                    <path d="M 170 165 L 38 170 M 170 165 L 302 170" stroke-width="2"/>
+                                    <rect x="22" y="165" width="296" height="292" rx="4" stroke-width="3"/>
+                                    <rect x="31" y="174" width="278" height="274" rx="2" stroke-width="2" opacity="0.7"/>
+                                    <ellipse cx="170" cy="141" rx="4" ry="3" fill="#F4F1EA" stroke="none"/>
+                                </g>
+
+                                {{-- TALI FOTO GALERI --}}
+                                <path d="M 318 96 Q 432 116 546 96" stroke-width="2" opacity="0.45"/>
+                                <g stroke-width="2.5" opacity="0.6">
+                                    <path d="M 366 102 V 122"/>
+                                    <path d="M 432 109 V 128"/>
+                                    <path d="M 498 102 V 122"/>
+                                </g>
+
+                                {{-- LAMPU GANTUNG --}}
+                                <g stroke-width="5">
+                                    <path class="js-draw" d="M 470 0 V 88"/>
+                                    <path d="M 442 88 H 498 L 487 121 H 453 Z"/>
+                                    <path d="M 801 0 V 62"/>
+                                    <path d="M 773 62 H 829 L 818 95 H 784 Z"/>
+                                    <path d="M 1330 0 V 78"/>
+                                    <path d="M 1302 78 H 1358 L 1347 111 H 1313 Z"/>
+                                </g>
+                                <g fill="#F4F1EA" stroke="none" opacity="0.9">
+                                    <circle cx="470" cy="129" r="5"/>
+                                    <circle cx="801" cy="103" r="5"/>
+                                    <circle cx="1330" cy="119" r="5"/>
+                                </g>
+
+                                {{-- PAPAN MENU --}}
+                                <g>
+                                    <rect class="js-draw" x="845" y="68" width="250" height="150" rx="6" stroke-width="5"/>
+                                    <rect x="855" y="78" width="230" height="130" rx="3" stroke-width="2" opacity="0.45"/>
+                                    <g stroke-width="3" opacity="0.55">
+                                        <path d="M 878 138 q 14 -6 28 0 t 28 0 t 28 0 t 28 0 t 28 0 t 28 0"/>
+                                        <path d="M 878 158 q 14 -6 28 0 t 28 0 t 28 0 t 28 0 t 28 0"/>
+                                        <path d="M 878 178 q 14 -6 28 0 t 28 0 t 28 0 t 28 0 t 28 0 t 28 0"/>
+                                        <path d="M 878 198 q 14 -6 28 0 t 28 0 t 28 0 t 28 0"/>
+                                    </g>
+                                </g>
+
+                                {{-- PAPAN SSST GANTUNG --}}
+                                <g>
+                                    <path d="M 664 0 V 48" stroke-width="2" opacity="0.5"/>
+                                    <path d="M 746 0 V 48" stroke-width="2" opacity="0.5"/>
+                                    <rect class="js-draw" x="650" y="48" width="110" height="56" rx="5" stroke-width="4"/>
+                                </g>
+
+                                {{-- RAK & KEMASAN KOPI --}}
+                                <g>
+                                    <path d="M 1040 235 H 1246" stroke-width="5"/>
+                                    <path d="M 1056 235 L 1056 254 L 1074 235" stroke-width="3"/>
+                                    <path d="M 1230 235 L 1230 254 L 1212 235" stroke-width="3"/>
+                                    <g stroke-width="3">
+                                        <path d="M 1072 232 V 200 Q 1072 190 1082 190 H 1100 Q 1110 190 1110 200 V 232 Z"/>
+                                        <path d="M 1082 206 H 1100" opacity="0.6"/>
+                                        <path d="M 1124 232 V 200 Q 1124 190 1134 190 H 1152 Q 1162 190 1162 200 V 232 Z"/>
+                                        <path d="M 1134 206 H 1152" opacity="0.6"/>
+                                        <path d="M 1176 232 V 200 Q 1176 190 1186 190 H 1204 Q 1214 190 1214 200 V 232 Z"/>
+                                        <path d="M 1186 206 H 1204" opacity="0.6"/>
+                                    </g>
+                                </g>
+
+                                {{-- JAM DINDING --}}
+                                <g>
+                                    <circle class="js-draw" cx="1180" cy="140" r="31" stroke-width="4"/>
+                                    <path d="M 1180 140 V 121" stroke-width="3"/>
+                                    <path d="M 1180 140 L 1195 148" stroke-width="3"/>
+                                    <path d="M 1180 113 V 117" stroke-width="2" opacity="0.5"/>
+                                    <path d="M 1207 140 H 1203" stroke-width="2" opacity="0.5"/>
+                                    <path d="M 1180 167 V 163" stroke-width="2" opacity="0.5"/>
+                                    <path d="M 1153 140 H 1157" stroke-width="2" opacity="0.5"/>
+                                    <circle cx="1180" cy="140" r="3" fill="#F4F1EA" stroke="none"/>
+                                </g>
+
+                                {{-- PERABOT KECIL DI COUNTER --}}
+                                <g stroke-width="3">
+                                    <path d="M 312 421 H 333 V 432 Q 333 438 323 438 Q 312 438 312 432 Z"/>
+                                    <path d="M 333 423 Q 341 423 341 429 Q 341 435 333 435"/>
+                                    <ellipse cx="325" cy="440" rx="17" ry="3.5" opacity="0.6"/>
+                                    <path d="M 318 415 q 3 -5 0 -10 M 326 415 q -3 -5 0 -10" opacity="0.45" stroke-width="2"/>
+                                </g>
+                                <g stroke-width="3">
+                                    <path d="M 806 404 H 832 V 433 H 806 Z"/>
+                                    <path d="M 811 410 H 827 V 421 H 811 Z" stroke-width="2" opacity="0.6"/>
+                                    <path d="M 819 433 V 440 M 810 440 H 828"/>
+                                </g>
+                                <g stroke-width="2.5">
+                                    <path d="M 1042 412 H 1060 V 419 H 1042 Z"/>
+                                    <path d="M 1040 420 H 1062 V 428 H 1040 Z"/>
+                                    <path d="M 1042 429 H 1060 V 437 H 1042 Z"/>
+                                </g>
+                                <g stroke-width="2" opacity="0.7">
+                                    <ellipse cx="790" cy="431" rx="5" ry="3" transform="rotate(25 790 431)"/>
+                                    <ellipse cx="800" cy="435" rx="5" ry="3" transform="rotate(-20 800 435)"/>
+                                    <ellipse cx="1072" cy="433" rx="5" ry="3" transform="rotate(15 1072 433)"/>
+                                </g>
+                                <g stroke-width="4">
+                                    <path d="M 1200 527 H 1228 L 1223 560 H 1205 Z"/>
+                                    <path d="M 1214 527 Q 1214 505 1198 492"/>
+                                    <path d="M 1214 527 Q 1215 498 1215 484"/>
+                                    <path d="M 1214 527 Q 1215 505 1231 494"/>
+                                </g>
+
+                                {{-- DOODLE AMBIENT --}}
+                                <g stroke-width="2.5" opacity="0.35">
+                                    <path d="M 560 72 q 6 -6 12 0 q 6 -6 12 0"/>
+                                    <path d="M 380 240 q 5 -5 10 0 q 5 -5 10 0"/>
+                                    <path d="M 1016 190 l 4 -10 l 4 10 l 10 4 l -10 4 l -4 10 l -4 -10 l -10 -4 z"/>
+                                    <path d="M 1288 200 l 3 -8 l 3 8 l 8 3 l -8 3 l -3 8 l -3 -8 l -8 -3 z"/>
+                                </g>
+                            </g>
+                            <g fill="#F4F1EA" font-family="'SSSTeam Baligo', system-ui, sans-serif" text-anchor="middle">
+                                <text x="970" y="114" font-size="25" letter-spacing="6" opacity="0.92">MENU</text>
+                                <text x="705" y="87" font-size="26" letter-spacing="3" opacity="0.95">SSST</text>
+                            </g>
+                        </svg>
+
+                        {{-- Ruang kafe versi potret (mobile) --}}
+                        <svg class="hero-room hero-room--port" viewBox="0 0 390 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+                            <defs>
+                                <filter id="room-rough-port" x="-6%" y="-6%" width="112%" height="112%">
+                                    <feTurbulence type="fractalNoise" baseFrequency="0.022 0.03" numOctaves="2" seed="7" result="noise"/>
+                                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G"/>
+                                </filter>
+                            </defs>
+                            <g filter="url(#room-rough-port)" fill="none" stroke="#F4F1EA" stroke-linecap="round" stroke-linejoin="round">
+                                {{-- COUNTER --}}
+                                <g stroke-width="4.5">
+                                    <path class="js-draw" d="M 0 330 H 390"/>
+                                    <path d="M 0 398 H 390"/>
+                                    <path d="M 1 330 V 398"/>
+                                    <path d="M 389 330 V 398"/>
+                                </g>
+                                <g stroke-width="2" opacity="0.5">
+                                    <path d="M 0 338 H 390"/>
+                                    <path d="M 66 338 V 398"/>
+                                    <path d="M 132 338 V 398"/>
+                                    <path d="M 198 338 V 398"/>
+                                    <path d="M 264 338 V 398"/>
+                                    <path d="M 330 338 V 398"/>
+                                </g>
+
+                                {{-- LAMPU GANTUNG --}}
+                                <g stroke-width="3">
+                                    <path class="js-draw" d="M 112 0 V 58"/>
+                                    <path d="M 94 58 H 130 L 122 80 H 102 Z"/>
+                                    <path d="M 320 0 V 84"/>
+                                    <path d="M 302 84 H 338 L 330 106 H 310 Z"/>
+                                </g>
+                                <g fill="#F4F1EA" stroke="none" opacity="0.9">
+                                    <circle cx="112" cy="86" r="3.2"/>
+                                    <circle cx="320" cy="112" r="3.2"/>
+                                </g>
+
+                                {{-- PAPAN MENU --}}
+                                <g>
+                                    <rect class="js-draw" x="226" y="34" width="140" height="96" rx="5" stroke-width="3.4"/>
+                                    <rect x="234" y="42" width="124" height="80" rx="2" stroke-width="1.5" opacity="0.45"/>
+                                    <g stroke-width="2.2" opacity="0.6">
+                                        <path d="M 250 72 q 8 -4 16 0 t 16 0 t 16 0 t 16 0 t 16 0"/>
+                                        <path d="M 250 88 q 8 -4 16 0 t 16 0 t 16 0 t 16 0"/>
+                                        <path d="M 250 104 q 8 -4 16 0 t 16 0 t 16 0 t 16 0 t 16 0"/>
+                                    </g>
+                                </g>
+
+                                {{-- PAPAN SSST GANTUNG --}}
+                                <g>
+                                    <path d="M 68 0 V 44" stroke-width="1.6" opacity="0.5"/>
+                                    <path d="M 118 0 V 44" stroke-width="1.6" opacity="0.5"/>
+                                    <rect class="js-draw" x="50" y="44" width="86" height="46" rx="4" stroke-width="3"/>
+                                </g>
+
+                                {{-- JAM --}}
+                                <g>
+                                    <circle class="js-draw" cx="196" cy="156" r="20" stroke-width="3"/>
+                                    <path d="M 196 156 V 144" stroke-width="2.2"/>
+                                    <path d="M 196 156 L 205 161" stroke-width="2.2"/>
+                                    <circle cx="196" cy="156" r="2" fill="#F4F1EA" stroke="none"/>
+                                </g>
+
+                                {{-- RAK KEMASAN --}}
+                                <g>
+                                    <path d="M 292 176 H 380" stroke-width="3"/>
+                                    <g stroke-width="2.2">
+                                        <path d="M 300 174 V 154 Q 300 148 306 148 H 318 Q 324 148 324 154 V 174 Z"/>
+                                        <path d="M 336 174 V 154 Q 336 148 342 148 H 354 Q 360 148 360 154 V 174 Z"/>
+                                    </g>
+                                </g>
+
+                                {{-- BINGKAI FOTO --}}
+                                <g opacity="0.5">
+                                    <rect x="24" y="170" width="82" height="104" rx="3" stroke-width="2.4"/>
+                                    <path d="M 34 246 L 56 214 L 72 236 L 84 222 L 98 246" stroke-width="2"/>
+                                    <circle cx="48" cy="192" r="5" stroke-width="2"/>
+                                </g>
+
+                                {{-- PERABOT COUNTER --}}
+                                <g stroke-width="2.4">
+                                    <path d="M 284 320 H 300 V 300 H 284 Z"/>
+                                    <path d="M 282 302 Q 274 302 274 309 Q 274 316 282 316"/>
+                                    <path d="M 288 294 q 2.5 -4 0 -8 M 295 294 q -2.5 -4 0 -8" opacity="0.5" stroke-width="1.6"/>
+                                </g>
+                                <g stroke-width="2.4">
+                                    <path d="M 36 318 H 62 V 326 H 36 Z"/>
+                                    <path d="M 40 310 H 58 V 318 H 40 Z"/>
+                                    <path d="M 44 302 H 54 V 310 H 44 Z"/>
+                                </g>
+                                <g stroke-width="3">
+                                    <path d="M 344 316 H 362 L 358 330 H 348 Z"/>
+                                    <path d="M 353 316 Q 353 302 343 296"/>
+                                    <path d="M 353 316 Q 354 300 354 292"/>
+                                    <path d="M 353 316 Q 354 302 364 297"/>
+                                </g>
+
+                                {{-- DOODLE --}}
+                                <g stroke-width="1.8" opacity="0.35">
+                                    <path d="M 150 206 q 4 -4 8 0 q 4 -4 8 0"/>
+                                    <path d="M 140 300 q 4 -4 8 0 q 4 -4 8 0"/>
+                                    <path d="M 206 250 l 3 -8 l 3 8 l 8 3 l -8 3 l -3 8 l -3 -8 l -8 -3 z"/>
+                                </g>
+                            </g>
+                            <g fill="#F4F1EA" font-family="'SSSTeam Baligo', system-ui, sans-serif" text-anchor="middle">
+                                <text x="296" y="82" font-size="15" letter-spacing="4" opacity="0.92">MENU</text>
+                                <text x="93" y="74" font-size="15" letter-spacing="2" opacity="0.95">SSST</text>
+                            </g>
+                        </svg>
+
+                        {{-- 6 HOTSPOT (doodle line-art) --}}
+                        <button type="button" class="scene-zone scene-zone--loc" data-scroll-to="#outlet" aria-label="Lokasi kedai SSST">
+                            <img src="{{ $heroLine('loc') }}" alt="" draggable="false" width="486" height="473">
+                            <span class="scene-zone-label">Lokasi</span>
+                        </button>
+                        <button type="button" class="scene-zone scene-zone--gallery" data-scroll-to="#gallery" aria-label="Galeri foto SSST">
+                            <img src="{{ $heroLine('gallery') }}" alt="" draggable="false" width="486" height="473">
+                            <span class="scene-zone-label">Galeri</span>
+                        </button>
+                        <button type="button" class="scene-zone scene-zone--story" data-scroll-to="#cerita" aria-label="Cerita SSST">
+                            <img src="{{ $heroLine('story') }}" alt="" draggable="false" width="486" height="473">
+                            <span class="scene-zone-label">Cerita</span>
+                        </button>
+                        <button type="button" class="scene-zone scene-zone--menu" data-scroll-to="#menu" aria-label="Menu kopi SSST">
+                            <img src="{{ $heroLine('menu') }}" alt="" draggable="false" width="486" height="473">
+                            <span class="scene-zone-label">Menu</span>
+                        </button>
+                        <button type="button" class="scene-zone scene-zone--merch" data-scroll-to="#merch" aria-label="Merchandise SSST">
+                            <img src="{{ $heroLine('merch') }}" alt="" draggable="false" width="486" height="473">
+                            <span class="scene-zone-label">Merch</span>
+                        </button>
+                        <button type="button" class="scene-zone scene-zone--about" data-scroll-to="#about" aria-label="Tentang SSST dan sosial media">
+                            <img src="{{ $heroLine('about') }}" alt="" draggable="false" width="486" height="473">
+                            <span class="scene-zone-label">About</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {{-- ═══════════ 02 · MENU ═══════════ --}}
+        <section id="menu" class="section section-bg theme-light" style="{{ $art('menu') }}">
+            <div class="section-art" aria-hidden="true"></div>
+
+            <div class="wrap section-inner menu-grid">
+                <div class="menu-head">
+                    <div class="section-head__title">
+                        <p class="eyebrow">Menu</p>
+                        <h2 class="h1 js-lines">
+                            <span class="line"><span class="line__in">Ringkas,</span></span>
+                            <span class="line"><span class="line__in">familiar.</span></span>
+                        </h2>
+                        {!! $scribble !!}
+                    </div>
+                    <p class="menu-meta">{{ $allItems->count() }} pilihan menu</p>
+                </div>
+
+                <div class="menu-photo">
+                    <div class="menu-photo__frame" data-menu-frame>
+                        <img data-menu-img
+                             src="{{ $defaultItem['img'] ?? '' }}"
+                             alt="{{ $defaultItem['name'] ?? 'Menu SSST Coffee' }}"
+                             width="934" height="1400"
+                             @if (empty($defaultItem['img'])) hidden @endif>
+                        <div class="menu-photo__empty img-placeholder" data-menu-empty @if (! empty($defaultItem['img'])) hidden @endif>
+                            {!! $icon('image') !!}
+                            <span data-menu-empty-text>{{ empty($defaultItem['img']) ? 'Foto: ' . ($defaultItem['name'] ?? 'Menu SSST') : '' }}</span>
                         </div>
+                        <p class="menu-photo__label" data-menu-caption>{{ $defaultItem ? $defaultItem['name'] . '.' : 'Lini produk SSST.' }}</p>
                     </div>
                 </div>
 
-        {{-- Category Tabs --}}
-        <div style="display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 1.5rem; margin-bottom: 0.5rem;" class="no-scrollbar">
-            @foreach($categories as $cat)
-                <button
-                    type="button"
-                    class="tab-btn"
-                    :class="activeTab === '{{ $cat->slug }}' ? 'active' : ''"
-                    @click="activeTab = '{{ $cat->slug }}'; sel = items.findIndex(i => i.cat === '{{ $cat->slug }}'); imgOk = true"
-                >{{ $cat->name }}</button>
-            @endforeach
-        </div>
+                <div class="menu-body">
+                    <div class="menu-tabs no-scrollbar" role="tablist" aria-label="Kategori menu">
+                        @foreach ($categories as $i => $cat)
+                            @php $catId = \Illuminate\Support\Str::slug($cat->slug); @endphp
+                            <button type="button"
+                                    class="tab {{ $i === 0 ? 'is-active' : '' }}"
+                                    role="tab"
+                                    id="tab-{{ $catId }}"
+                                    aria-controls="panel-{{ $catId }}"
+                                    aria-selected="{{ $i === 0 ? 'true' : 'false' }}"
+                                    data-menu-tab="{{ $cat->slug }}">{{ str_replace('ssst', 'SSST', $cat->name) }}</button>
+                        @endforeach
+                    </div>
 
-        {{-- Daftar item — klik untuk lihat foto & keterangan di panel kiri --}}
-        <div style="display: flex; flex-direction: column; gap: 0.35rem;">
-            <template x-for="(it, idx) in visible" :key="it.name + idx">
-                <button type="button" class="menu-item-btn"
-                        :class="sel === items.indexOf(it) ? 'active' : ''"
-                        @click="sel = items.indexOf(it); imgOk = true">
-                    <span class="mi-name" x-text="it.name"></span>
-                    <span class="mi-desc" x-text="it.description"></span>
-                </button>
-            </template>
-            <p class="c-mid" x-show="visible.length === 0" style="padding: 1.5rem 1rem; font-size: 0.9rem;">Belum ada item.</p>
-        </div>
-
-            </div>{{-- /menu-catalog --}}
-        </div>{{-- /menu-split --}}
-    </div>
-</section>
-
-
-{{-- ═══════════════════════════════════════════════
-     03 · MERCH — Tokopedia Integration
-═══════════════════════════════════════════════ --}}
-<section id="merch" style="padding: 6rem 0; background: var(--dark); border-bottom: 1px solid var(--border);">
-    <div class="section-wrap">
-
-        <p class="t-label c-mid" style="margin-bottom: 0.75rem;">Merchandise</p>
-        <div style="display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 3.5rem;">
-            <h2 class="f-display t-h1 c-white">Bawa pulang<br>yang lain.</h2>
-            <p class="t-body c-light" style="max-width: 40ch;">Hanya tersedia melalui official store Tokopedia. Tidak ada transaksi di sini.</p>
-        </div>
-
-        {{-- Merch Grid --}}
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
-            @foreach($products as $prod)
-            <div style="background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; transition: border-color 0.2s, transform 0.2s;" onmouseover="this.style.borderColor='var(--mid)'; this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='var(--border)'; this.style.transform='translateY(0)'">
-
-                {{-- Product image --}}
-                <div style="aspect-ratio: 1; background: var(--black); padding: 1.25rem; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border);">
-                    @if($prod->image_url && !str_starts_with($prod->image_url, '/images/merch'))
-                        <img src="{{ asset($prod->image_url) }}" alt="{{ $prod->name }}" style="width:100%; height:100%; object-fit:contain;">
-                    @else
-                        {{--
-                            TODO: Ganti dengan:
-                            <img src="/images/merch/{{ Str::slug($prod->name) }}.jpg" alt="{{ $prod->name }}"
-                                 style="width:100%; height:100%; object-fit:contain;">
-                        --}}
-                        <div style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.5rem;">
-                            <svg width="32" height="32" fill="none" stroke="var(--border)" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9l4-4 4 4 4-4 4 4"/><circle cx="8" cy="15" r="2"/></svg>
-                            <span class="t-label" style="color:var(--border);">Foto menyusul</span>
+                    @if ($deliveryPlatforms->isNotEmpty())
+                        <div class="menu-delivery">
+                            <p class="eyebrow">Pesan antar via</p>
+                            <div class="delivery-list">
+                                @foreach ($deliveryPlatforms as $platform)
+                                    <button type="button" class="chip delivery-btn" data-delivery="{{ $platform['key'] }}">
+                                        <span class="dot" style="background:{{ $platform['color'] }}"></span>{{ $platform['label'] }}
+                                    </button>
+                                @endforeach
+                            </div>
                         </div>
                     @endif
-                </div>
 
-                {{-- Info --}}
-                <div style="padding: 1.1rem 1.25rem 1.25rem;">
-                    <p class="c-white" style="font-weight:700; font-size:0.88rem; margin-bottom:0.25rem;">{{ $prod->name }}</p>
-                    <p class="c-mid" style="font-size:0.72rem; line-height:1.5; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">{{ $prod->description }}</p>
-                    <div style="display:flex; align-items:center; justify-content:space-between; margin-top:1rem; padding-top:0.75rem; border-top: 1px solid var(--border);">
-                        <span class="c-white" style="font-weight:800; font-size:0.9rem;">{{ $prod->formatted_price }}</span>
-                        {{-- TODO: ganti href dengan URL Tokopedia produk ini --}}
-                        <a href="{{ $prod->tokopedia_url ?: '#' }}" target="_blank" rel="noopener" style="font-size:0.7rem; font-weight:700; letter-spacing:0.08em; color:#03ac0e; text-decoration:none; text-transform:uppercase; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">
-                            Tokopedia ↗
-                        </a>
-                    </div>
-                </div>
-
-            </div>
-            @endforeach
-        </div>
-
-        {{-- Sync badge --}}
-        <div style="margin-top: 2rem; display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem;">
-            <span style="width:6px; height:6px; border-radius:50%; background:#03ac0e;"></span>
-            <span class="t-label c-mid">Tokopedia API Ready</span>
-        </div>
-
-    </div>
-</section>
-
-
-{{-- ═══════════════════════════════════════════════
-     04 · GALLERY
-═══════════════════════════════════════════════ --}}
-<section id="gallery" class="theme-light" style="padding: 6rem 0; background: var(--dark); border-bottom: 1px solid var(--border);">
-    <div style="max-width: 1320px; margin: 0 auto;">
-
-        {{-- Header (full width) --}}
-        <div style="padding: 0 1.5rem; margin-bottom: 3rem;">
-            <p class="t-label c-mid" style="margin-bottom: 0.75rem;">Galeri</p>
-            <h2 class="f-display t-h1 c-white">Momen-momen<br>di SSST.</h2>
-        </div>
-
-        {{-- Horizontal scroll gallery --}}
-        <div class="gallery-track" style="padding: 0 1.5rem 1.5rem;">
-
-            {{-- TODO: Ganti setiap div.gallery-item dengan foto nyata --}}
-            {{-- FORMAT:
-                <div class="gallery-item">
-                    <img src="/images/gallery/nama-file.jpg" alt="Deskripsi"
-                         style="width:100%; height:100%; object-fit:cover;">
-                    <div style="position:absolute; bottom:0; left:0; right:0; padding:1.25rem; background:linear-gradient(transparent, rgba(17,17,16,0.9));">
-                        <p class="t-label c-mid">Label Event</p>
-                        <p class="c-white" style="font-weight:600; font-size:0.9rem;">Keterangan foto</p>
-                    </div>
-                </div>
-            --}}
-
-            @for($g = 1; $g <= 8; $g++)
-            <div class="gallery-item">
-                <div class="img-placeholder" style="border-radius:16px;">
-                    <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9l4-4 4 4 4-4 4 4"/><circle cx="8" cy="15" r="2"/></svg>
-                    <span>Foto {{ $g }}</span>
-                </div>
-                <div style="position:absolute; bottom:0; left:0; right:0; padding:1.25rem; background:linear-gradient(transparent, rgba(17,17,16,0.88)); border-bottom-left-radius:16px; border-bottom-right-radius:16px;">
-                    <p class="t-label" style="color:var(--mid); margin-bottom:0.25rem;">Event / Keseharian</p>
-                    <p class="c-light" style="font-weight:600; font-size:0.88rem;">Isi keterangan foto di sini</p>
-                </div>
-            </div>
-            @endfor
-
-        </div>
-
-    </div>
-</section>
-
-
-{{-- ═══════════════════════════════════════════════
-     05 · CERITA SSST COFFEE
-═══════════════════════════════════════════════ --}}
-<section id="cerita" class="theme-light" style="padding: 6rem 0; background: var(--black); border-bottom: 1px solid var(--border);">
-    <div class="section-wrap">
-
-        <div class="grid-2">
-
-            {{-- Left: Story --}}
-            <div>
-                <p class="t-label c-mid" style="margin-bottom: 0.75rem;">Cerita</p>
-                <h2 class="f-display t-h1 c-white" style="margin-bottom: 2rem;">
-                    Titik singgah,<br>bukan destinasi.
-                </h2>
-                <div style="display: flex; flex-direction: column; gap: 1.25rem;">
-                    <p class="t-body c-light">
-                        SSST hidup di antara momen-momen kecil dalam keseharian. Setelah makan, sebelum pulang, setelah berolahraga, atau saat berpindah dari satu tempat ke tempat lain.
-                    </p>
-                    <p class="t-body c-light">
-                        Kopi bukan lagi tujuan utama, melainkan pelengkap yang menyatu dalam ritme aktivitas. Servisnya cepat, rasanya mudah diterima, dan menunya familiar.
-                    </p>
-                    <p class="t-body c-light">
-                        Pilihan yang aman buat dipesan tanpa mikir panjang.
-                    </p>
-                </div>
-            </div>
-
-            {{-- Right: 4 Pillars + 3 Moments --}}
-            <div>
-                {{-- 4S Pillars --}}
-                <div style="border-top: 1px solid var(--border); margin-bottom: 3rem;">
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0;">
-                        @foreach([['Source','Starts from the right source'],['Strategy','Developed with a strategy'],['Service','Delivered with great service'],['Team','Crafted by our passionate team']] as $pillar)
-                        <div class="pillar-item">
-                            <h4 class="f-heading c-white" style="font-size:1.3rem; margin-bottom:0.35rem;">{{ $pillar[0] }}</h4>
-                            <p class="c-mid" style="font-size:0.78rem; line-height:1.5;">{{ $pillar[1] }}</p>
-                        </div>
+                    <div class="menu-panels">
+                        @foreach ($categories as $i => $cat)
+                            @php
+                                $catId = \Illuminate\Support\Str::slug($cat->slug);
+                                $catItems = $allItems->where('cat', $cat->slug)->values();
+                            @endphp
+                            <div class="menu-panel"
+                                 id="panel-{{ $catId }}"
+                                 role="tabpanel"
+                                 aria-labelledby="tab-{{ $catId }}"
+                                 data-menu-panel="{{ $cat->slug }}"
+                                 @if ($i > 0) hidden @endif>
+                                @forelse ($catItems as $j => $it)
+                                    <button type="button"
+                                            class="menu-item {{ $i === 0 && $j === 0 ? 'is-active' : '' }}"
+                                            data-menu-item
+                                            data-name="{{ $it['name'] }}"
+                                            data-img="{{ $it['img'] }}"
+                                            data-desc="{{ $it['description'] }}">
+                                        <span class="menu-item__name">{{ $it['name'] }}</span>
+                                        @if ($it['description'])
+                                            <span class="menu-item__desc">{{ $it['description'] }}</span>
+                                        @endif
+                                    </button>
+                                @empty
+                                    <p class="menu-empty">Belum ada item di kategori ini.</p>
+                                @endforelse
+                            </div>
                         @endforeach
                     </div>
                 </div>
+            </div>
+        </section>
 
-                {{-- 3 Moments --}}
-                <p class="t-label c-mid" style="margin-bottom: 1rem;">Momen Singgah</p>
-                <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-                    @foreach([
-                        ['SETELAH MAKAN', '"Abis makan, ngopi dulu yuk."'],
-                        ['SETELAH OLAHRAGA', '"Habis lari, enaknya yang seger."'],
-                        ['DI JALAN', '"Sekalian beli buat di jalan."']
-                    ] as $m)
-                    <div style="background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem 1.5rem;">
-                        <p class="t-label c-mid" style="margin-bottom:0.5rem;">{{ $m[0] }}</p>
-                        <p class="f-accent c-white" style="font-size:1.35rem;">{{ $m[1] }}</p>
+        {{-- ═══════════ 03 · MERCH ═══════════ --}}
+        <section id="merch" class="section section-bg theme-dark" style="{{ $art('merch') }}">
+            <div class="section-art" aria-hidden="true"></div>
+
+            <div class="wrap section-inner">
+                <div class="section-head">
+                    <div class="section-head__title">
+                        <p class="eyebrow">Merchandise</p>
+                        <h2 class="h1 js-lines">
+                            <span class="line"><span class="line__in">Bawa pulang</span></span>
+                            <span class="line"><span class="line__in">yang lain.</span></span>
+                        </h2>
+                        {!! $scribble !!}
                     </div>
-                    @endforeach
-                </div>
-
-            </div>
-        </div>
-
-    </div>
-</section>
-
-
-{{-- ═══════════════════════════════════════════════
-     06 · OUTLET / LOKASI
-═══════════════════════════════════════════════ --}}
-<section id="outlet" style="padding: 6rem 0; background: var(--black); border-bottom: 1px solid var(--border);">
-    <div class="section-wrap">
-
-        {{-- Header --}}
-        <div style="display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 2rem; margin-bottom: 4rem;">
-            <div>
-                <p class="t-label c-mid" style="margin-bottom: 0.75rem;">Lokasi</p>
-                <h2 class="f-display t-h1 c-white">
-                    07.00<br>21.00
-                </h2>
-            </div>
-            <div>
-                <p class="t-body c-light" style="max-width:38ch; margin-bottom:1.5rem;">
-                    Buka dari pagi sampai malam. Mampir sebelum jalan, sesudah makan, atau pas pulang.
-                </p>
-                <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
-                    <a href="https://instagram.com/ssstcoffee" target="_blank" rel="noopener" class="partner-badge">@ssstcoffee</a>
-                    <a href="https://wa.me/6287156178190" target="_blank" rel="noopener" class="partner-badge">(62) 8715 6178 190</a>
-                </div>
-            </div>
-        </div>
-
-        {{-- Outlet Grid --}}
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 1rem;">
-            @foreach($outlets as $outlet)
-            <div class="outlet-card" style="border-radius: 20px; overflow: hidden; min-height: 380px;">
-
-                {{-- Ambience photo --}}
-                <div style="width:100%; height:100%; position:absolute; inset:0;">
-                    {{--
-                        TODO: Ganti div placeholder ini dengan:
-                        <img src="/images/outlets/{{ Str::slug($outlet->name) }}.jpg"
-                             alt="{{ $outlet->name }}"
-                             style="width:100%; height:100%; object-fit:cover;">
-                    --}}
-                    <div class="img-placeholder" style="height:100%; border-radius:20px;">
-                        <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9l4-4 4 4 4-4 4 4"/><circle cx="8" cy="15" r="2"/></svg>
-                        <span>Foto Ambience {{ $outlet->name }}</span>
+                    <div class="section-head__aside">
+                        <p class="body-2">Pesan langsung di website ini. Pilih produk favoritmu lalu lanjut ke checkout.</p>
+                        <button type="button" class="btn btn--ghost btn--sm merch-cart-trigger" data-cart-open aria-controls="merch-cart-drawer">
+                            {!! $icon('bag') !!}
+                            <span>Keranjang</span>
+                            <span class="cart-badge" data-cart-count>0</span>
+                        </button>
                     </div>
                 </div>
 
-                {{-- Overlay gradient + info --}}
-                <div class="outlet-overlay" style="position:absolute; bottom:0; left:0; right:0;">
-                    {{-- Always visible --}}
-                    <p class="t-label c-mid" style="margin-bottom:0.4rem;">{{ strtoupper($outlet->city) }}</p>
-                    <h3 class="f-heading c-white" style="font-size:1.6rem; letter-spacing:-0.02em;">{{ $outlet->name }}</h3>
+                <div class="merch" data-merch>
+                    <div class="merch-track no-scrollbar" data-merch-track>
+                        @foreach ($products as $prod)
+                            @php
+                                $prodSlug = \Illuminate\Support\Str::slug($prod->name);
+                                $merchImg = null;
+                                if ($prod->image_url && ! str_starts_with($prod->image_url, '/images/merch')) {
+                                    $merchImg = asset($prod->image_url);
+                                } else {
+                                    foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
+                                        $candidate = public_path("images/merch/{$prodSlug}.{$ext}");
+                                        if (file_exists($candidate)) {
+                                            $merchImg = asset("images/merch/{$prodSlug}.{$ext}") . '?v=' . filemtime($candidate);
+                                            break;
+                                        }
+                                    }
+                                }
+                                $prodDesc = \Illuminate\Support\Str::of($prod->description ?? '')->squish();
+                            @endphp
+                            <article class="merch-card" data-merch-card>
+                                <div class="merch-card__media">
+                                    @if ($merchImg)
+                                        <img src="{{ $merchImg }}" alt="{{ $prod->name }}" width="600" height="600" loading="lazy" draggable="false">
+                                    @else
+                                        <span class="merch-card__empty">{!! $icon('image') !!}<span>Foto menyusul</span></span>
+                                    @endif
+                                </div>
+                                <div class="merch-card__body">
+                                    <h3 class="merch-card__name">{{ $prod->name }}</h3>
+                                    @if ($prodDesc->isNotEmpty())
+                                        <p class="merch-card__desc">{{ $prodDesc }}</p>
+                                    @endif
+                                    <div class="merch-card__foot">
+                                        <span class="price">{{ $prod->formatted_price }}</span>
+                                        <button type="button"
+                                                class="btn btn--primary btn--sm merch-add-btn"
+                                                data-add-to-cart
+                                                data-product-id="{{ $prod->id }}"
+                                                data-product-name="{{ $prod->name }}"
+                                                data-product-price="{{ $prod->price }}"
+                                                data-product-img="{{ $merchImg ?? '' }}"
+                                                aria-label="Tambah {{ $prod->name }} ke keranjang">
+                                            Tambah
+                                        </button>
+                                    </div>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                    <div class="merch-dots" data-merch-dots aria-label="Navigasi produk merch"></div>
+                </div>
+            </div>
+        </section>
 
-                    {{-- Hover reveals (detail) --}}
-                    <div class="outlet-detail">
-                        <p class="t-body c-light" style="margin: 0.75rem 0 1rem; font-size:0.85rem;">{{ $outlet->address }}</p>
+        {{-- ═══════════ 04 · GALERI (SCROLL-PINNED LAYERED DECK) ═══════════ --}}
+        <section id="gallery" class="section section-bg theme-light gallery" style="{{ $art('gallery') }}">
+            <div class="section-art" aria-hidden="true"></div>
 
-                        {{-- Hours + Maps CTA --}}
-                        <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem;">
-                            <div style="display:flex; align-items:center; gap:0.5rem;">
-                                <span style="width:7px; height:7px; border-radius:50%; background:#4ade80;"></span>
-                                <span class="t-label" style="color:var(--light);">{{ $outlet->opening_hours }} — Setiap Hari</span>
+            <div class="wrap section-inner gallery-layout">
+                <div class="gallery-rail">
+                    <div class="section-head__title">
+                        <p class="eyebrow">Galeri</p>
+                        <h2 class="h1 js-lines">
+                            <span class="line"><span class="line__in">Momen-momen</span></span>
+                            <span class="line"><span class="line__in">di SSST.</span></span>
+                        </h2>
+                        {!! $scribble !!}
+                    </div>
+
+                    <p class="body-2 gallery-rail__desc">Scroll perlahan untuk membuka tiap layer foto, atau geser langsung.</p>
+
+                    <div class="gallery-controls">
+                        <p class="gallery-count" aria-live="polite"><span data-car-current>01</span><span class="sep">/</span><span data-car-total>01</span></p>
+                        <div class="gallery-progress" aria-hidden="true"><span data-car-progress></span></div>
+                        <div class="gallery-arrows">
+                            <button type="button" class="icon-btn" data-car-prev aria-label="Slide sebelumnya">{!! $icon('chev-left') !!}</button>
+                            <button type="button" class="icon-btn" data-car-next aria-label="Slide berikutnya">{!! $icon('chev-right') !!}</button>
+                        </div>
+                    </div>
+
+                    <div class="gallery-dots" data-car-dots role="group" aria-label="Pilih halaman galeri"></div>
+
+                    <div class="gallery-rail__foot">
+                        <a class="text-link" href="{{ $igUrl }}" target="_blank" rel="noopener">@ssstcoffee {!! $icon('arrow-up-right') !!}</a>
+                    </div>
+                </div>
+
+                <div class="carousel gallery-deck" data-carousel role="region" aria-roledescription="carousel" aria-label="Galeri momen SSST" tabindex="0">
+                    <div class="carousel-track" data-car-track>
+                        @forelse ($gallerySlides as $slide)
+                            <a class="gallery-slide" href="{{ $slide['href'] }}" target="_blank" rel="noopener" draggable="false" data-car-slide>
+                                <img src="{{ $slide['img'] }}" alt="{{ $slide['alt'] }}" loading="lazy" draggable="false" style="object-position: {{ $slide['pos'] }}">
+                                <span class="gallery-slide__shade" aria-hidden="true"></span>
+                                <span class="gallery-slide__cap">
+                                    <span class="gallery-slide__cat">{{ $slide['label'] }}</span>
+                                    <span class="gallery-slide__title">{{ $slide['title'] }}</span>
+                                </span>
+                                <span class="gallery-slide__go" aria-hidden="true">{!! $icon('arrow-up-right') !!}</span>
+                            </a>
+                        @empty
+                            @for ($slot = 1; $slot <= 6; $slot++)
+                                <div class="gallery-slide gallery-slide--placeholder" data-car-slide aria-label="Slot foto Instagram {{ str_pad($slot, 2, '0', STR_PAD_LEFT) }}">
+                                    <span class="gallery-ph__index">{{ str_pad($slot, 2, '0', STR_PAD_LEFT) }}</span>
+                                    <span class="gallery-ph__icon" aria-hidden="true">{!! $icon('instagram') !!}</span>
+                                    <span class="gallery-ph__text">
+                                        <span class="gallery-ph__label">Instagram</span>
+                                        <span class="gallery-ph__title">Foto menyusul</span>
+                                    </span>
+                                </div>
+                            @endfor
+                        @endforelse
+
+                        <a class="gallery-slide gallery-event" href="{{ $waEvent }}" target="_blank" rel="noopener" draggable="false" data-car-slide>
+                            <span class="gallery-event__top">
+                                <span class="eyebrow">Event &amp; kolaborasi</span>
+                            </span>
+                            <span class="gallery-event__title">Mau bikin<br>event bareng<br><span class="f-accent">SSST?</span></span>
+                            <span class="gallery-event__foot">
+                                <span class="btn btn--primary btn--sm">Chat WhatsApp {!! $icon('arrow-up-right') !!}</span>
+                                <span class="gallery-event__note">Langsung ke admin SSST.</span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {{-- ═══════════ 05 · CERITA ═══════════ --}}
+        <section id="cerita" class="section section-bg theme-light" style="{{ $art('cerita') }}">
+            <div class="section-art" aria-hidden="true"></div>
+
+            <div class="wrap section-inner grid-2">
+                <div class="story">
+                    <div class="section-head__title">
+                        <p class="eyebrow">Cerita</p>
+                        <h2 class="h1 js-lines">
+                            <span class="line"><span class="line__in">Titik singgah,</span></span>
+                            <span class="line"><span class="line__in">bukan destinasi.</span></span>
+                        </h2>
+                        {!! $scribble !!}
+                    </div>
+                    <div class="story__body">
+                        <p>SSST hidup di antara momen-momen kecil dalam keseharian. Setelah makan, sebelum pulang, setelah berolahraga, atau saat berpindah dari satu tempat ke tempat lain.</p>
+                        <p>Kopi bukan lagi tujuan utama, melainkan pelengkap yang menyatu dalam ritme aktivitas. Servisnya cepat, rasanya mudah diterima, dan menunya familiar.</p>
+                        <p>Pilihan yang aman buat dipesan tanpa mikir panjang.</p>
+                    </div>
+                </div>
+
+                <div class="story__side">
+                    <div class="pillars">
+                        @foreach ([['Source', 'Starts from the right source'], ['Strategy', 'Developed with a strategy'], ['Service', 'Delivered with great service'], ['Team', 'Crafted by our passionate team']] as $pillar)
+                            <div class="pillar">
+                                <h3>{{ $pillar[0] }}</h3>
+                                <p>{{ $pillar[1] }}</p>
                             </div>
+                        @endforeach
+                    </div>
 
-                            {{-- TODO: ganti maps_url dengan URL Google Maps outlet ini --}}
-                            @if($outlet->maps_url)
-                            <a href="{{ $outlet->maps_url }}" target="_blank" rel="noopener"
-                               style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.5rem 1rem; background:var(--white); color:var(--black); border-radius:100px; font-size:0.72rem; font-weight:700; letter-spacing:0.06em; text-decoration:none; text-transform:uppercase; transition:background 0.2s; flex-shrink:0;"
-                               onmouseover="this.style.background='var(--cream)'" onmouseout="this.style.background='var(--white)'">
-                                Buka Maps ↗
-                            </a>
+                    <p class="eyebrow">Momen singgah</p>
+                    <div class="moments">
+                        @foreach ([['Setelah makan', '"Abis makan, ngopi dulu yuk."'], ['Setelah olahraga', '"Habis lari, enaknya yang seger."'], ['Di jalan', '"Sekalian beli buat di jalan."']] as $m)
+                            <div class="moment">
+                                <span class="moment__label">{{ $m[0] }}</span>
+                                <p class="moment__quote">{{ $m[1] }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {{-- ═══════════ 06 · OUTLET ═══════════ --}}
+        <section id="outlet" class="section section-bg theme-dark" style="{{ $art('outlet') }}">
+            <div class="section-art" aria-hidden="true"></div>
+
+            <div class="wrap section-inner">
+                <div class="section-head">
+                    <div class="section-head__title">
+                        <p class="eyebrow">Lokasi</p>
+                        <h2 class="h1 js-lines">
+                            <span class="line"><span class="line__in">{{ $hoursDisplay }}</span></span>
+                        </h2>
+                        {!! $scribble !!}
+                    </div>
+                    <div class="section-head__aside">
+                        <p class="body-2">Buka dari pagi sampai malam. Mampir sebelum jalan, sesudah makan, atau pas pulang.</p>
+                        <div class="inline-links">
+                            <a class="chip" href="https://instagram.com/ssstcoffee" target="_blank" rel="noopener">@ssstcoffee {!! $icon('arrow-up-right') !!}</a>
+                            <a class="chip" href="https://wa.me/6287156178190" target="_blank" rel="noopener">(62) 8715 6178 190 {!! $icon('arrow-up-right') !!}</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="outlet-grid">
+                    @foreach ($outlets as $outlet)
+                        @php
+                            $outletImg = 'images/outlets/' . \Illuminate\Support\Str::slug($outlet->name) . '.jpg';
+                            $outletImgPath = public_path($outletImg);
+                            $outletLinks = collect([
+                                ['url' => $outlet->grabfood_url, 'label' => 'GrabFood', 'color' => '#00B14F'],
+                                ['url' => $outlet->gofood_url, 'label' => 'GoFood', 'color' => '#E62129'],
+                                ['url' => $outlet->shopeefood_url, 'label' => 'ShopeeFood', 'color' => '#F05123'],
+                            ])->filter(fn ($l) => ! empty($l['url']));
+                        @endphp
+                        <article class="outlet-card" data-outlet data-hours="{{ $outlet->opening_hours }}">
+                            @if (file_exists($outletImgPath))
+                                <img class="outlet-card__img" src="{{ asset($outletImg) }}?v={{ filemtime($outletImgPath) }}" alt="Suasana {{ $outlet->name }}, SSST Coffee Bandung" width="1600" height="1068" loading="lazy" draggable="false">
                             @endif
-                        </div>
-
-                        {{-- Delivery links per outlet --}}
-                        <div style="margin-top:1rem; display:flex; flex-wrap:wrap; gap:0.5rem;">
-                            {{-- TODO: ganti # dengan URL GrabFood/GoFood/ShopeeFood outlet {{ $outlet->name }} --}}
-                            <a href="#" target="_blank" rel="noopener" class="partner-badge" style="padding:0.35rem 0.75rem; font-size:0.65rem;">
-                                <span style="width:6px;height:6px;border-radius:50%;background:#00b14f;flex-shrink:0;"></span>GrabFood
-                            </a>
-                            <a href="#" target="_blank" rel="noopener" class="partner-badge" style="padding:0.35rem 0.75rem; font-size:0.65rem;">
-                                <span style="width:6px;height:6px;border-radius:50%;background:#e62129;flex-shrink:0;"></span>GoFood
-                            </a>
-                            <a href="#" target="_blank" rel="noopener" class="partner-badge" style="padding:0.35rem 0.75rem; font-size:0.65rem;">
-                                <span style="width:6px;height:6px;border-radius:50%;background:#f05123;flex-shrink:0;"></span>ShopeeFood
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-            @endforeach
-        </div>
-
-    </div>
-</section>
-
-
-{{-- ═══════════════════════════════════════════════
-     07 · FOOTER
-═══════════════════════════════════════════════ --}}
-<footer id="about" style="background: var(--dark); border-top: 1px solid var(--border); padding: 5rem 0 3rem; scroll-margin-top: 80px;">
-    <div class="section-wrap">
-
-        {{-- Top row: Brand + Social + Nav --}}
-        <div class="footer-grid">
-
-            {{-- Brand --}}
-            <div>
-                <a href="#" class="nav-logo" style="display:block; margin-bottom:1rem;" aria-label="SSST Coffee">
-                    <img src="{{ asset('images/logo.png') }}" alt="SSST Coffee" style="height: 48px; width: auto; display: block;">
-                </a>
-                <p class="t-body c-mid" style="max-width:38ch; margin-bottom:1.75rem;">
-                    Coffee Companion / Lifestyle Compliment.<br>
-                    Titik singgah buat ngopi di sela aktivitas harian.
-                </p>
-                {{-- Social --}}
-                <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
-                    {{-- TODO: isi href dengan URL Instagram / TikTok / dll --}}
-                    <a href="https://instagram.com/ssstcoffee" target="_blank" rel="noopener" class="partner-badge">Instagram</a>
-                    <a href="https://www.tokopedia.com" target="_blank" rel="noopener" class="partner-badge">Tokopedia</a>
-                    <a href="https://wa.me/6287156178190" target="_blank" rel="noopener" class="partner-badge">WhatsApp</a>
-                    {{-- TODO: tambah TikTok / YouTube jika ada --}}
-                </div>
-            </div>
-
-            {{-- Navigasi --}}
-            <div>
-                <p class="t-label c-mid" style="margin-bottom:1.25rem;">Navigasi</p>
-                <ul style="list-style:none; display:flex; flex-direction:column; gap:0.85rem;">
-                    @foreach(['Menu' => '#menu', 'Merch' => '#merch', 'Galeri' => '#gallery', 'Cerita' => '#cerita', 'Lokasi' => '#outlet'] as $label => $href)
-                    <li>
-                        <a href="{{ $href }}" style="font-family:var(--font-body); font-size:0.88rem; font-weight:500; color:var(--light); text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='var(--white)'" onmouseout="this.style.color='var(--light)'">{{ $label }}</a>
-                    </li>
+                            <div class="outlet-card__overlay">
+                                <div class="outlet-card__meta">
+                                    <p class="eyebrow">{{ $outlet->city }}</p>
+                                    <span class="status" data-outlet-status hidden><span class="status__dot" aria-hidden="true"></span><span data-outlet-status-text></span></span>
+                                </div>
+                                <h3 class="outlet-card__name">{{ $outlet->name }}</h3>
+                                <p class="outlet-card__address">{{ $outlet->address }}</p>
+                                <div class="outlet-card__foot">
+                                    <span class="outlet-card__hours">{!! $icon('clock') !!}{{ str_replace(' - ', ' – ', $outlet->opening_hours) }}</span>
+                                    @if ($outlet->maps_url)
+                                        <a class="btn btn--primary btn--sm" href="{{ $outlet->maps_url }}" target="_blank" rel="noopener">Buka Maps {!! $icon('arrow-up-right') !!}</a>
+                                    @endif
+                                </div>
+                                @if ($outletLinks->isNotEmpty())
+                                    <div class="outlet-card__delivery">
+                                        @foreach ($outletLinks as $link)
+                                            <a class="chip chip--sm" href="{{ $link['url'] }}" target="_blank" rel="noopener">
+                                                <span class="dot" style="background:{{ $link['color'] }}"></span>{{ $link['label'] }} {!! $icon('arrow-up-right') !!}
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                        </article>
                     @endforeach
-                </ul>
+                </div>
             </div>
+        </section>
+    </main>
 
-            {{-- Info --}}
-            <div>
-                <p class="t-label c-mid" style="margin-bottom:1.25rem;">Info</p>
-                <div style="display:flex; flex-direction:column; gap:1rem;">
-                    <div>
-                        <p class="t-label c-mid" style="margin-bottom:0.3rem;">Jam Buka</p>
-                        <p class="f-heading c-white" style="font-size:1.1rem;">07.00 — 21.00</p>
-                        <p class="c-mid" style="font-size:0.78rem;">Setiap Hari</p>
+    {{-- ═══════════ 07 · FOOTER ═══════════ --}}
+    <footer id="about" class="footer section-bg theme-dark" style="{{ $art('about') }}">
+        <div class="section-art" aria-hidden="true"></div>
+
+        <div class="wrap footer__inner">
+            <div class="footer-grid">
+                <div class="footer__brand">
+                    <a href="#hero" class="nav-logo" aria-label="SSST Coffee — ke atas">
+                        <img src="{{ $logoUrl }}" alt="SSST Coffee" width="138" height="48">
+                    </a>
+                    <p class="footer__pitch">Coffee Companion / Lifestyle Compliment.<br>Titik singgah buat ngopi di sela aktivitas harian.</p>
+                    <div class="footer__social">
+                        <a class="chip" href="https://instagram.com/ssstcoffee" target="_blank" rel="noopener">Instagram {!! $icon('arrow-up-right') !!}</a>
+                        <a class="chip" href="https://wa.me/6287156178190" target="_blank" rel="noopener">WhatsApp {!! $icon('arrow-up-right') !!}</a>
                     </div>
-                    <div>
-                        <p class="t-label c-mid" style="margin-bottom:0.3rem;">Kota</p>
-                        <p class="c-light" style="font-size:0.88rem; font-weight:500;">Bandung, Jawa Barat</p>
-                    </div>
-                    <div>
-                        <p class="t-label c-mid" style="margin-bottom:0.3rem;">Kontak</p>
-                        <a href="https://wa.me/6287156178190" style="font-size:0.85rem; color:var(--light); text-decoration:none; font-weight:500;">(62) 8715 6178 190</a>
-                    </div>
+                </div>
+
+                <nav class="footer__col" aria-label="Navigasi footer">
+                    <p class="eyebrow">Navigasi</p>
+                    <ul class="footer__links">
+                        @foreach (['Menu' => '#menu', 'Merch' => '#merch', 'Galeri' => '#gallery', 'Cerita' => '#cerita', 'Lokasi' => '#outlet'] as $label => $href)
+                            <li><a href="{{ $href }}">{{ $label }}</a></li>
+                        @endforeach
+                    </ul>
+                </nav>
+
+                <div class="footer__col">
+                    <p class="eyebrow">Info</p>
+                    <dl class="footer-info">
+                        <div>
+                            <dt>Jam buka</dt>
+                            <dd class="footer-info__big">{{ $hoursDisplay }}</dd>
+                            <dd class="footer-info__note">Setiap hari</dd>
+                        </div>
+                        <div>
+                            <dt>Kota</dt>
+                            <dd>Bandung, Jawa Barat</dd>
+                        </div>
+                        <div>
+                            <dt>Kontak</dt>
+                            <dd><a class="footer-info__ext" href="https://wa.me/6287156178190" target="_blank" rel="noopener">(62) 8715 6178 190 {!! $icon('arrow-up-right') !!}</a></dd>
+                        </div>
+                    </dl>
                 </div>
             </div>
 
+            <div class="footer__bottom">
+                <p>&copy; {{ date('Y') }} SSST Coffee</p>
+                <p class="f-display footer__tag">#AlwaySSST</p>
+            </div>
         </div>
-
-        {{-- Bottom row --}}
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; padding-top:2rem;">
-            <p class="c-mid" style="font-size:0.78rem;">&copy; {{ date('Y') }} SSST Coffee. All rights reserved.</p>
-            <p class="f-display c-mid" style="font-size:1rem; letter-spacing:-0.01em;">#AlwaySSST</p>
+    </footer>
         </div>
-
     </div>
-</footer>
 
+    {{-- Floating Cart Pill (muncul saat ada item di keranjang) --}}
+    <button type="button" class="cart-fab" data-cart-fab data-cart-open aria-controls="merch-cart-drawer" hidden>
+        {!! $icon('bag') !!}
+        <span>Keranjang</span>
+        <span class="cart-badge" data-cart-count>0</span>
+    </button>
 
+    {{-- ═══════════ MERCH CART & CHECKOUT DRAWER ═══════════ --}}
+    <div id="merch-cart-drawer" class="cart-drawer" data-cart-drawer aria-hidden="true" inert role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
+        <div class="cart-drawer__backdrop" data-cart-close></div>
+        <aside class="cart-drawer__panel">
+            <header class="cart-drawer__head">
+                <div>
+                    <p class="eyebrow">Merchandise SSST</p>
+                    <h2 id="cart-drawer-title" class="cart-drawer__title" data-cart-title>Keranjang</h2>
+                </div>
+                <button type="button" class="icon-btn cart-drawer__close" data-cart-close aria-label="Tutup keranjang">{!! $icon('close') !!}</button>
+            </header>
+
+            {{-- Step 1: Daftar Keranjang --}}
+            <div class="cart-drawer__body" data-cart-view="cart">
+                <div class="cart-empty" data-cart-empty>
+                    <span class="cart-empty__icon" aria-hidden="true">{!! $icon('bag') !!}</span>
+                    <p class="cart-empty__title">Keranjang masih kosong.</p>
+                    <p class="cart-empty__desc">Pilih merch favoritmu dulu di katalog.</p>
+                    <button type="button" class="btn btn--ghost btn--sm" data-cart-close>Kembali ke katalog</button>
+                </div>
+
+                <ul class="cart-list" data-cart-list hidden></ul>
+            </div>
+
+            {{-- Step 2: Form Checkout --}}
+            <form class="cart-drawer__body cart-form" data-cart-view="checkout" data-checkout-form hidden novalidate>
+                <div class="cart-summary-mini" data-checkout-summary></div>
+
+                <div class="field">
+                    <label for="co-name">Nama lengkap</label>
+                    <input id="co-name" name="name" type="text" placeholder="Contoh: Raka Pratama" autocomplete="name" required>
+                </div>
+
+                <div class="field">
+                    <label for="co-phone">No. WhatsApp</label>
+                    <input id="co-phone" name="phone" type="tel" placeholder="08xxxxxxxxxx" autocomplete="tel" required>
+                </div>
+
+                <fieldset class="field">
+                    <legend>Metode pengambilan</legend>
+                    <div class="radio-pair">
+                        <label class="radio-pill">
+                            <input type="radio" name="method" value="pickup" checked>
+                            <span>Ambil di outlet</span>
+                        </label>
+                        <label class="radio-pill">
+                            <input type="radio" name="method" value="delivery">
+                            <span>Kirim ke alamat</span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <div class="field" data-field-outlet>
+                    <label for="co-outlet">Pilih outlet</label>
+                    <select id="co-outlet" name="outlet">
+                        @foreach ($outlets as $outlet)
+                            <option value="{{ $outlet->name }}">{{ $outlet->name }} — {{ $outlet->city }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="field" data-field-address hidden>
+                    <label for="co-address">Alamat pengiriman</label>
+                    <textarea id="co-address" name="address" rows="3" placeholder="Jalan, nomor, kecamatan, kota, kode pos"></textarea>
+                </div>
+
+                <div class="field">
+                    <label for="co-note">Catatan (opsional)</label>
+                    <input id="co-note" name="note" type="text" placeholder="Ukuran, warna, atau catatan lain">
+                </div>
+
+                <p class="form-error" data-checkout-error role="alert" hidden></p>
+            </form>
+
+            {{-- Step 3: Konfirmasi Pesanan --}}
+            <div class="cart-drawer__body cart-done" data-cart-view="done" hidden>
+                <span class="cart-done__badge" aria-hidden="true">{!! $icon('check') !!}</span>
+                <h3 class="cart-done__title">Pesanan tercatat.</h3>
+                <p class="cart-done__code">Kode pesanan: <strong data-order-code>SSST-0000</strong></p>
+                <div class="cart-done__summary" data-order-summary></div>
+                <p class="cart-done__note">Pesanan tersimpan di sesi website ini. Integrasi pembayaran &amp; konfirmasi otomatis siap dihubungkan ke backend saat metode pembayaran dipilih.</p>
+                <button type="button" class="btn btn--primary" data-cart-done-reset>Selesai</button>
+            </div>
+
+            <footer class="cart-drawer__foot" data-cart-foot>
+                <div class="cart-total">
+                    <span>Subtotal</span>
+                    <strong data-cart-subtotal>Rp 0</strong>
+                </div>
+                <div class="cart-drawer__actions" data-cart-actions="cart">
+                    <button type="button" class="btn btn--primary cart-full-btn" data-cart-to-checkout>Lanjut checkout</button>
+                </div>
+                <div class="cart-drawer__actions cart-drawer__actions--split" data-cart-actions="checkout" hidden>
+                    <button type="button" class="btn btn--ghost" data-cart-back>Kembali</button>
+                    <button type="button" class="btn btn--primary" data-checkout-submit>Buat pesanan</button>
+                </div>
+            </footer>
+        </aside>
+    </div>
+
+    <div class="cart-toast" data-cart-toast role="status" aria-live="polite" hidden></div>
 </body>
 </html>

@@ -6,13 +6,12 @@ use App\Models\Category;
 use App\Models\Hotspot;
 use App\Models\Outlet;
 use App\Models\Product;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class LandingController extends Controller
 {
     /**
-     * Show the SSST Coffee Brand Landing Portal.
+     * Show the SSST Coffee brand landing page.
      */
     public function index()
     {
@@ -28,26 +27,94 @@ class LandingController extends Controller
 
         // Semua item menu (flat, urut kategori) untuk panel foto interaktif.
         // Foto dicari otomatis di public/images/menu/{slug}.{jpg,jpeg,png,webp}
-        $allItems = $categories->flatMap(function ($cat) {
-            return $cat->menuItems->map(function ($item) use ($cat) {
-                $slug = \Str::slug($item->name);
+        // lalu fallback ke nama file yang sama tanpa tanda hubung (mis. essst-a-mer).
+        $menuFiles = [];
+        foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
+            foreach (glob(public_path("images/menu/*.{$ext}")) ?: [] as $f) {
+                $menuFiles[] = $f;
+            }
+        }
+
+        $allItems = $categories->flatMap(function ($cat) use ($menuFiles) {
+            return $cat->menuItems->map(function ($item) use ($cat, $menuFiles) {
+                $slug = Str::slug($item->name);
                 $img = null;
+
                 foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
-                    if (file_exists(public_path("images/menu/{$slug}.{$ext}"))) {
-                        $img = asset("images/menu/{$slug}.{$ext}");
+                    $path = public_path("images/menu/{$slug}.{$ext}");
+                    if (file_exists($path)) {
+                        $img = asset("images/menu/{$slug}.{$ext}") . '?v=' . filemtime($path);
                         break;
                     }
                 }
+
+                if (! $img) {
+                    $normalized = str_replace('-', '', $slug);
+                    foreach ($menuFiles as $file) {
+                        $fileSlug = Str::slug(pathinfo($file, PATHINFO_FILENAME));
+                        if (str_replace('-', '', $fileSlug) === $normalized) {
+                            $img = asset('images/menu/' . basename($file)) . '?v=' . filemtime($file);
+                            break;
+                        }
+                    }
+                }
+
                 return [
                     'cat' => $cat->slug,
                     'name' => $item->name,
-                    'description' => $item->description,
+                    'description' => $item->description ?? '',
                     'img' => $img,
                 ];
             });
         })->values();
 
-        return view('landing', compact('hotspots', 'categories', 'products', 'outlets', 'allItems'));
+        // Background ilustrasi per section: public/images/background/{Nama}.png
+        $sectionBgs = [];
+        $bgFiles = [
+            'hero' => 'Landing.png',
+            'menu' => 'Menu.png',
+            'merch' => 'Merch.png',
+            'gallery' => 'IG SSST.png',
+            'cerita' => 'Cerita.png',
+            'outlet' => 'Outlet.png',
+            'about' => 'About.png',
+        ];
+        foreach ($bgFiles as $key => $file) {
+            $path = public_path('images/background/' . $file);
+            if (file_exists($path)) {
+                $sectionBgs[$key] = asset('images/background/' . rawurlencode($file)) . '?v=' . filemtime($path);
+            }
+        }
+
+        // Galeri: dikosongkan sementara sampai foto Instagram resmi diinput.
+        // Format tiap slide jika sudah siap:
+        // ['img' => '...', 'label' => 'Instagram', 'title' => '...', 'alt' => '...', 'pos' => 'center', 'href' => $igUrl]
+        $igUrl = 'https://instagram.com/ssstcoffee';
+        $gallerySlides = [];
+
+        $waEvent = 'https://wa.me/6287156178190?text=' . rawurlencode('Halo SSST! Saya mau tanya soal event / kolaborasi di kedai. Bisa dibantu?');
+
+        // Platform delivery hanya tampil kalau minimal satu outlet punya URL-nya.
+        $deliveryPlatforms = collect([
+            ['key' => 'grabfood', 'label' => 'GrabFood', 'color' => '#00B14F'],
+            ['key' => 'gofood', 'label' => 'GoFood', 'color' => '#E62129'],
+            ['key' => 'shopeefood', 'label' => 'ShopeeFood', 'color' => '#F05123'],
+        ])->filter(fn ($p) => $outlets->contains(fn ($o) => ! empty($o->{$p['key'] . '_url'})))->values();
+
+        $hoursDisplay = str_replace(' - ', ' — ', $outlets->first()->opening_hours ?? '07.00 - 22.00');
+
+        return view('landing', compact(
+            'hotspots',
+            'categories',
+            'products',
+            'outlets',
+            'allItems',
+            'gallerySlides',
+            'sectionBgs',
+            'igUrl',
+            'waEvent',
+            'deliveryPlatforms',
+            'hoursDisplay'
+        ));
     }
 }
-
