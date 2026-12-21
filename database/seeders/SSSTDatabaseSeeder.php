@@ -212,6 +212,8 @@ class SSSTDatabaseSeeder extends Seeder
                 'opening_hours' => '07.00 - 21.00',
                 'phone' => '(62) 8715 6178 190',
                 'maps_url' => 'https://maps.google.com/?q=Bandung+Cibeunying',
+                'latitude' => -6.9073434,
+                'longitude' => 107.6257017,
                 'sort_order' => 1,
             ],
             [
@@ -221,6 +223,8 @@ class SSSTDatabaseSeeder extends Seeder
                 'opening_hours' => '07.00 - 21.00',
                 'phone' => '(62) 8715 6178 190',
                 'maps_url' => 'https://maps.google.com/?q=Bandung+Buah+Batu',
+                'latitude' => -6.9474910,
+                'longitude' => 107.6327895,
                 'sort_order' => 2,
             ],
             [
@@ -230,6 +234,8 @@ class SSSTDatabaseSeeder extends Seeder
                 'opening_hours' => '07.00 - 21.00',
                 'phone' => '(62) 8715 6178 190',
                 'maps_url' => 'https://maps.google.com/?q=Bandung+Margahayu',
+                'latitude' => -6.9469767,
+                'longitude' => 107.6595934,
                 'sort_order' => 3,
             ],
             [
@@ -239,6 +245,8 @@ class SSSTDatabaseSeeder extends Seeder
                 'opening_hours' => '07.00 - 21.00',
                 'phone' => '(62) 8715 6178 190',
                 'maps_url' => 'https://maps.google.com/?q=Jl.+Pajajaran+No.37A+Pasir+Kaliki+Cicendo+Bandung',
+                'latitude' => -6.9065051,
+                'longitude' => 107.5960981,
                 'sort_order' => 4,
             ],
         ];

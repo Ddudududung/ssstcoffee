@@ -78,7 +78,25 @@ class LandingController extends Controller
             return ['n' => $n, 'img' => $img];
         })->values()->all();
 
-        return view('landing', compact('hotspots', 'categories', 'products', 'outlets', 'allItems', 'galleryPhotos', 'doodles'));
+        // Background ilustrasi per section: public/images/background/{Nama}.png
+        $sectionBgs = [];
+        $bgFiles = [
+            'hero'    => 'Landing.png',
+            'menu'    => 'Menu.png',
+            'merch'   => 'Merch.png',
+            'gallery' => 'IG SSST.png',
+            'cerita'  => 'Cerita.png',
+            'outlet'  => 'Outlet.png',
+            'about'   => 'About.png',
+        ];
+        foreach ($bgFiles as $key => $file) {
+            $path = public_path('images/background/' . $file);
+            if (file_exists($path)) {
+                $sectionBgs[$key] = asset('images/background/' . rawurlencode($file)) . '?v=' . filemtime($path);
+            }
+        }
+
+        return view('landing', compact('hotspots', 'categories', 'products', 'outlets', 'allItems', 'galleryPhotos', 'doodles', 'sectionBgs'));
     }
 }
 

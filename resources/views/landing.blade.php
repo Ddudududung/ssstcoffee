@@ -42,6 +42,16 @@
     }
 }">
 
+@php
+    // Helper: background per section (public/images/background/*.png) + gambar hero
+    $bgUrl = fn(string $key) => isset($sectionBgs[$key]) ? "--bg-url: url('{$sectionBgs[$key]}');" : '';
+    // Versi line-art transparan dari doodle hero (public/images/hero/line/*.png)
+    $heroLine = function (string $name) {
+        $path = public_path("images/hero/line/{$name}.png");
+        return asset("images/hero/line/{$name}.png") . (file_exists($path) ? '?v=' . filemtime($path) : '');
+    };
+@endphp
+
 {{-- ═══════════════════════════════════════════════
      NAVIGATION — FIXED FLOATING
 ═══════════════════════════════════════════════ --}}
@@ -74,7 +84,7 @@
 {{-- ═══════════════════════════════════════════════
      01 · HERO — INTERACTIVE HOTSPOT ILLUSTRATION
 ═══════════════════════════════════════════════ --}}
-<section id="hero" class="doodle-bg" style="padding-top: 68px; background: var(--black); border-bottom: 1px solid var(--border); {{ !empty($doodles) ? '--doodle-url: url(' . $doodles[0] . ');' : '' }}">
+<section id="hero" class="section-bg" style="padding-top: 68px; background-color: var(--black); border-bottom: 1px solid var(--border); {{ $bgUrl('hero') }}">
     <div class="section-wrap" style="padding-top: 3.5rem; padding-bottom: 3.5rem;">
 
         {{-- ── BARIS ATAS: Judul di Kiri, Deskripsi di Samping Kanan ── --}}
@@ -95,237 +105,228 @@
             </div>
         </div>
 
-        {{-- ── BARIS BAWAH: Ilustrasi Panggung Animasi Full Lebar ── --}}
-        <div style="margin-bottom: 1rem; margin-left: calc(-1 * min(1.5rem, max(0px, (100vw - 1320px) / -2))); margin-right: calc(-1 * min(1.5rem, max(0px, (100vw - 1320px) / -2)));">
-            <div style="overflow-x: auto;" class="no-scrollbar">
-                <div id="illo-stage" style="position: relative; min-width: 1100px; aspect-ratio: 1400 / 480;">
+            </div>{{-- /section-wrap --}}
 
-                    {{-- ── ILLUSTRATION (SVG vector scene — kiri→kanan: Lokasi, Galeri, Cerita, Menu, Merch, About) ── --}}
-                    <svg style="width:100%; height:100%; display:block;" viewBox="0 0 1400 480" preserveAspectRatio="xMidYMax meet" fill="none" xmlns="http://www.w3.org/2000/svg">
+    {{-- ── ILUSTRASI PANORAMA — satu scene kafe, 6 hotspot interaktif ──
+         Enam doodle asli (public/images/hero/*.png) diubah jadi line-art
+         transparan di public/images/hero/line/ lalu disusun menyatu dengan
+         ruang kafe (SVG) di bawah ini. --}}
+    <div id="illo-stage" class="hero-scene">
+        <div class="hero-scene-scroll no-scrollbar">
+            <div class="hero-scene-stage">
 
-                        {{-- Ground --}}
-                        <line x1="30" y1="430" x2="1370" y2="430" stroke="#2e2e2c" stroke-width="2"/>
+                {{-- Ruang kafe (line art, digambar tangan) --}}
+                <svg class="hero-scene-room" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+                    <defs>
+                        <filter id="hero-rough" x="-4%" y="-4%" width="108%" height="108%">
+                            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="9" result="noise"/>
+                            <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+                        </filter>
+                        <radialGradient id="hero-glow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#f5f5f7" stop-opacity="0.055"/>
+                            <stop offset="60%" stop-color="#f5f5f7" stop-opacity="0.02"/>
+                            <stop offset="100%" stop-color="#f5f5f7" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
 
-                        {{-- ░░ ZONA 1 · LOKASI — kedai + pin peta → section #outlet ░░ --}}
-                        <g class="illo" tabindex="0" role="button" aria-label="Lokasi kedai SSST"
-                           @click="scrollTo('#outlet')" @keydown.enter="scrollTo('#outlet')">
-                            {{-- Map pin melayang --}}
-                            <g class="bob">
-                                <circle cx="180" cy="96" r="15" fill="#212120" stroke="#f4f4f0" stroke-width="2.5"/>
-                                <polygon points="171,103 189,103 180,124" fill="#212120" stroke="#f4f4f0" stroke-width="2.5"/>
-                                <circle cx="180" cy="96" r="5" fill="#f4f4f0"/>
-                            </g>
-                            <line x1="180" y1="124" x2="180" y2="140" stroke="#2e2e2c" stroke-width="2" stroke-dasharray="4 4"/>
-                            {{-- Signboard --}}
-                            <rect x="95" y="140" width="170" height="34" rx="5" fill="#1a1a18" stroke="#f4f4f0" stroke-width="2"/>
-                            <text x="180" y="163" fill="#f4f4f0" font-family="'Creato Display',sans-serif" font-weight="800" font-size="17" text-anchor="middle" letter-spacing="1">ssst</text>
-                            {{-- Awning --}}
-                            <polygon points="60,208 300,208 282,174 78,174" fill="#212120" stroke="#f4f4f0" stroke-width="2.5"/>
-                            <line x1="108" y1="174" x2="94" y2="208" stroke="#f4f4f0" stroke-width="1.5"/>
-                            <line x1="146" y1="174" x2="132" y2="208" stroke="#f4f4f0" stroke-width="1.5"/>
-                            <line x1="180" y1="174" x2="180" y2="208" stroke="#f4f4f0" stroke-width="1.5"/>
-                            <line x1="214" y1="174" x2="200" y2="208" stroke="#f4f4f0" stroke-width="1.5"/>
-                            <line x1="252" y1="174" x2="238" y2="208" stroke="#f4f4f0" stroke-width="1.5"/>
-                            {{-- Building --}}
-                            <rect x="75" y="208" width="210" height="222" fill="#1a1a18" stroke="#f4f4f0" stroke-width="2.5"/>
-                            {{-- Window --}}
-                            <rect x="92" y="232" width="82" height="72" fill="#212120" stroke="#f4f4f0" stroke-width="2"/>
-                            <line x1="133" y1="232" x2="133" y2="304" stroke="#f4f4f0" stroke-width="1.5"/>
-                            <line x1="92" y1="268" x2="174" y2="268" stroke="#f4f4f0" stroke-width="1.5"/>
-                            {{-- Door --}}
-                            <rect x="200" y="236" width="62" height="194" fill="#212120" stroke="#f4f4f0" stroke-width="2"/>
-                            <circle cx="212" cy="330" r="3.5" fill="#f4f4f0"/>
-                            {{-- Chip label --}}
-                            <g class="illo-label">
-                                <rect x="95" y="30" width="170" height="32" rx="16" fill="#f4f4f0"/>
-                                <text x="180" y="52" text-anchor="middle" font-family="'Creato Display',sans-serif" font-weight="700" font-size="14" fill="#111110">Lokasi →</text>
+                    <ellipse cx="720" cy="310" rx="640" ry="280" fill="url(#hero-glow)"/>
+
+                    <g filter="url(#hero-rough)" fill="none" stroke="#f5f5f7" stroke-linecap="round" stroke-linejoin="round">
+
+                        {{-- COUNTER --}}
+                        <g stroke-width="7">
+                            <path d="M 0 440 H 1200"/>
+                            <path d="M 0 560 H 1200"/>
+                            <path d="M 2 440 V 560"/>
+                            <path d="M 1198 440 V 560"/>
+                        </g>
+                        <g stroke-width="3" opacity="0.5">
+                            <path d="M 0 451 H 1200"/>
+                            <path d="M 150 452 V 555"/>
+                            <path d="M 300 452 V 555"/>
+                            <path d="M 450 452 V 555"/>
+                            <path d="M 600 452 V 555"/>
+                            <path d="M 750 452 V 555"/>
+                            <path d="M 900 452 V 555"/>
+                            <path d="M 1050 452 V 555"/>
+                        </g>
+
+                        {{-- LANTAI + POJOK MEJA KANAN --}}
+                        <path d="M 1200 560 H 1440" stroke-width="4" opacity="0.5"/>
+                        <path d="M 1235 470 H 1432" stroke-width="6"/>
+                        <path d="M 1250 470 V 556" stroke-width="5"/>
+                        <path d="M 1416 470 V 556" stroke-width="5"/>
+                        <path d="M 1250 526 H 1416" stroke-width="3" opacity="0.5"/>
+                        <path d="M 1240 548 H 1428 Q 1434 548 1434 554 Q 1434 560 1428 560 H 1240 Q 1234 560 1234 554 Q 1234 548 1240 548 Z" stroke-width="2" opacity="0.3"/>
+                        <circle cx="1212" cy="516" r="20" stroke-width="4"/>
+                        <path d="M 1197 530 L 1192 560" stroke-width="4"/>
+                        <path d="M 1227 530 L 1232 560" stroke-width="4"/>
+
+                        {{-- BINGKAI LOKASI (KIRI) --}}
+                        <g opacity="0.42">
+                            <path d="M 170 141 V 165" stroke-width="2"/>
+                            <path d="M 170 165 L 38 170 M 170 165 L 302 170" stroke-width="2"/>
+                            <rect x="22" y="165" width="296" height="292" rx="4" stroke-width="3"/>
+                            <rect x="31" y="174" width="278" height="274" rx="2" stroke-width="2" opacity="0.7"/>
+                            <ellipse cx="170" cy="141" rx="4" ry="3" fill="#f5f5f7" stroke="none"/>
+                        </g>
+
+                        {{-- TALI FOTO GALERI --}}
+                        <path d="M 318 96 Q 432 116 546 96" stroke-width="2" opacity="0.45"/>
+                        <g stroke-width="2.5" opacity="0.6">
+                            <path d="M 366 102 V 122"/>
+                            <path d="M 432 109 V 128"/>
+                            <path d="M 498 102 V 122"/>
+                        </g>
+
+                        {{-- LAMPU GANTUNG --}}
+                        <g stroke-width="5">
+                            <path d="M 470 0 V 88"/>
+                            <path d="M 442 88 H 498 L 487 121 H 453 Z"/>
+                            <path d="M 801 0 V 62"/>
+                            <path d="M 773 62 H 829 L 818 95 H 784 Z"/>
+                            <path d="M 1330 0 V 78"/>
+                            <path d="M 1302 78 H 1358 L 1347 111 H 1313 Z"/>
+                        </g>
+                        <g fill="#f5f5f7" stroke="none" opacity="0.85">
+                            <circle cx="470" cy="129" r="5"/>
+                            <circle cx="801" cy="103" r="5"/>
+                            <circle cx="1330" cy="119" r="5"/>
+                        </g>
+                        <g fill="#f5f5f7" stroke="none" opacity="0.045">
+                            <circle cx="470" cy="129" r="34"/>
+                            <circle cx="801" cy="103" r="34"/>
+                            <circle cx="1330" cy="119" r="34"/>
+                        </g>
+
+                        {{-- PAPAN MENU --}}
+                        <g>
+                            <rect x="845" y="68" width="250" height="150" rx="6" stroke-width="5"/>
+                            <rect x="855" y="78" width="230" height="130" rx="3" stroke-width="2" opacity="0.45"/>
+                            <g stroke-width="3" opacity="0.55">
+                                <path d="M 878 138 q 14 -6 28 0 t 28 0 t 28 0 t 28 0 t 28 0 t 28 0"/>
+                                <path d="M 878 158 q 14 -6 28 0 t 28 0 t 28 0 t 28 0 t 28 0"/>
+                                <path d="M 878 178 q 14 -6 28 0 t 28 0 t 28 0 t 28 0 t 28 0 t 28 0"/>
+                                <path d="M 878 198 q 14 -6 28 0 t 28 0 t 28 0 t 28 0"/>
                             </g>
                         </g>
 
-                        {{-- ░░ ZONA 2 · GALERI — polaroid di tali → section #gallery ░░ --}}
-                        <g class="illo" tabindex="0" role="button" aria-label="Galeri foto"
-                           @click="scrollTo('#gallery')" @keydown.enter="scrollTo('#gallery')">
-                            {{-- Tali --}}
-                            <path d="M330,130 Q450,170 570,130" stroke="#737370" stroke-width="2" fill="none"/>
-                            {{-- Polaroid 1 --}}
-                            <g class="swing">
-                                <line x1="372" y1="146" x2="372" y2="168" stroke="#737370" stroke-width="2"/>
-                                <rect x="337" y="168" width="70" height="86" rx="3" fill="#f4f4f0"/>
-                                <rect x="344" y="176" width="56" height="46" fill="#212120"/>
-                                <polyline points="348,214 360,198 370,210 378,202 396,218" stroke="#737370" stroke-width="2" fill="none"/>
-                                <circle cx="354" cy="188" r="3" fill="#737370"/>
-                                <line x1="348" y1="234" x2="392" y2="234" stroke="#737370" stroke-width="2.5" stroke-linecap="round"/>
-                            </g>
-                            {{-- Polaroid 2 (miring) --}}
-                            <g class="swing d2" transform="rotate(-5 450 150)">
-                                <line x1="450" y1="158" x2="450" y2="180" stroke="#737370" stroke-width="2"/>
-                                <rect x="415" y="180" width="70" height="86" rx="3" fill="#f4f4f0"/>
-                                <rect x="422" y="188" width="56" height="46" fill="#212120"/>
-                                <circle cx="440" cy="205" r="9" fill="none" stroke="#737370" stroke-width="2"/>
-                                <circle cx="460" cy="212" r="6" fill="none" stroke="#737370" stroke-width="2"/>
-                                <line x1="426" y1="246" x2="470" y2="246" stroke="#737370" stroke-width="2.5" stroke-linecap="round"/>
-                            </g>
-                            {{-- Polaroid 3 (miring kanan) --}}
-                            <g class="swing d3" transform="rotate(4 528 146)">
-                                <line x1="528" y1="144" x2="528" y2="166" stroke="#737370" stroke-width="2"/>
-                                <rect x="493" y="166" width="70" height="86" rx="3" fill="#f4f4f0"/>
-                                <rect x="500" y="174" width="56" height="46" fill="#212120"/>
-                                <path d="M506,210 Q520,192 534,210" stroke="#737370" stroke-width="2" fill="none"/>
-                                <line x1="506" y1="232" x2="550" y2="232" stroke="#737370" stroke-width="2.5" stroke-linecap="round"/>
-                            </g>
-                            {{-- Chip label --}}
-                            <g class="illo-label">
-                                <rect x="365" y="60" width="170" height="32" rx="16" fill="#f4f4f0"/>
-                                <text x="450" y="82" text-anchor="middle" font-family="'Creato Display',sans-serif" font-weight="700" font-size="14" fill="#111110">Galeri →</text>
+                        {{-- PAPAN SSST GANTUNG --}}
+                        <g>
+                            <path d="M 664 0 V 48" stroke-width="2" opacity="0.5"/>
+                            <path d="M 746 0 V 48" stroke-width="2" opacity="0.5"/>
+                            <rect x="650" y="48" width="110" height="56" rx="5" stroke-width="4"/>
+                        </g>
+
+                        {{-- RAK & KEMASAN KOPI (ATAS MERCH) --}}
+                        <g>
+                            <path d="M 1040 235 H 1246" stroke-width="5"/>
+                            <path d="M 1056 235 L 1056 254 L 1074 235" stroke-width="3"/>
+                            <path d="M 1230 235 L 1230 254 L 1212 235" stroke-width="3"/>
+                            <g stroke-width="3">
+                                <path d="M 1072 232 V 200 Q 1072 190 1082 190 H 1100 Q 1110 190 1110 200 V 232 Z"/>
+                                <path d="M 1082 206 H 1100" opacity="0.6"/>
+                                <path d="M 1124 232 V 200 Q 1124 190 1134 190 H 1152 Q 1162 190 1162 200 V 232 Z"/>
+                                <path d="M 1134 206 H 1152" opacity="0.6"/>
+                                <path d="M 1176 232 V 200 Q 1176 190 1186 190 H 1204 Q 1214 190 1214 200 V 232 Z"/>
+                                <path d="M 1186 206 H 1204" opacity="0.6"/>
                             </g>
                         </g>
 
-                        {{-- ░░ ZONA 3 · CERITA — orang baca jurnal → section #cerita ░░ --}}
-                        <g class="illo" tabindex="0" role="button" aria-label="Cerita SSST"
-                           @click="scrollTo('#cerita')" @keydown.enter="scrollTo('#cerita')">
-                            {{-- Speech bubble */}
-                            <g class="bob d2">
-                                <rect x="600" y="120" width="76" height="40" rx="12" fill="#212120" stroke="#f4f4f0" stroke-width="2"/>
-                                <circle cx="622" cy="140" r="2.5" fill="#f4f4f0"/>
-                                <circle cx="638" cy="140" r="2.5" fill="#f4f4f0"/>
-                                <circle cx="654" cy="140" r="2.5" fill="#f4f4f0"/>
-                                <polygon points="622,160 636,160 624,174" fill="#212120" stroke="#f4f4f0" stroke-width="2"/>
-                            </g>
-                            {{-- Orang duduk bersila --}}
-                            <circle cx="648" cy="212" r="14" fill="#1a1a18" stroke="#f4f4f0" stroke-width="2.5"/>
-                            <line x1="638" y1="208" x2="658" y2="208" stroke="#f4f4f0" stroke-width="2"/>
-                            <circle cx="644" cy="213" r="1.5" fill="#f4f4f0"/>
-                            <circle cx="652" cy="213" r="1.5" fill="#f4f4f0"/>
-                            <path d="M648,226 C630,226 626,250 630,272" stroke="#f4f4f0" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-                            {{-- Kaki bersila --}}
-                            <path d="M634,320 C640,306 656,306 662,320" stroke="#f4f4f0" stroke-width="3" stroke-linecap="round" fill="none"/>
-                            <path d="M628,326 C638,314 658,314 668,326" stroke="#f4f4f0" stroke-width="3" stroke-linecap="round" fill="none"/>
-                            {{-- Buku terbuka di pangkuan --}}
-                            <polygon points="608,290 644,278 644,312 608,322" fill="#f4f4f0" stroke="#111110" stroke-width="1.5"/>
-                            <polygon points="680,290 644,278 644,312 680,322" fill="#f4f4f0" stroke="#111110" stroke-width="1.5"/>
-                            <line x1="644" y1="278" x2="644" y2="312" stroke="#111110" stroke-width="1.5"/>
-                            <line x1="620" y1="292" x2="636" y2="288" stroke="#737370" stroke-width="1.5"/>
-                            <line x1="620" y1="300" x2="636" y2="296" stroke="#737370" stroke-width="1.5"/>
-                            <line x1="652" y1="288" x2="668" y2="292" stroke="#737370" stroke-width="1.5"/>
-                            {{-- Chip label --}}
-                            <g class="illo-label">
-                                <rect x="580" y="52" width="160" height="32" rx="16" fill="#f4f4f0"/>
-                                <text x="660" y="74" text-anchor="middle" font-family="'Creato Display',sans-serif" font-weight="700" font-size="14" fill="#111110">Cerita →</text>
-                            </g>
+                        {{-- JAM DINDING --}}
+                        <g>
+                            <circle cx="1180" cy="140" r="31" stroke-width="4"/>
+                            <path d="M 1180 140 V 121" stroke-width="3"/>
+                            <path d="M 1180 140 L 1195 148" stroke-width="3"/>
+                            <path d="M 1180 113 V 117" stroke-width="2" opacity="0.5"/>
+                            <path d="M 1207 140 H 1203" stroke-width="2" opacity="0.5"/>
+                            <path d="M 1180 167 V 163" stroke-width="2" opacity="0.5"/>
+                            <path d="M 1153 140 H 1157" stroke-width="2" opacity="0.5"/>
+                            <circle cx="1180" cy="140" r="3" fill="#f5f5f7" stroke="none"/>
                         </g>
 
-                        {{-- ░░ ZONA 4 · MENU — cup SSST besar (pusat) → section #menu ░░ --}}
-                        <g class="illo" tabindex="0" role="button" aria-label="Menu kopi SSST"
-                           @click="scrollTo('#menu')" @keydown.enter="scrollTo('#menu')">
-                            {{-- Steam (animated) --}}
-                            <g class="steam" fill="none" stroke="#737370" stroke-width="2.5" stroke-linecap="round">
-                                <path d="M818,148 Q823,136 818,124"/>
-                                <path d="M848,144 Q853,132 848,120"/>
-                                <path d="M878,148 Q883,136 878,124"/>
-                            </g>
-                            {{-- Lid --}}
-                            <rect x="800" y="162" width="96" height="15" rx="5" fill="#212120" stroke="#f4f4f0" stroke-width="2.5"/>
-                            {{-- Body --}}
-                            <path d="M812,177 L884,177 L872,415 L824,415 Z" fill="#2a2a28" stroke="#f4f4f0" stroke-width="2.5"/>
-                            <text x="848" y="310" fill="#f4f4f0" font-family="'Creato Display',sans-serif" font-weight="900" font-size="24" text-anchor="middle" letter-spacing="-0.5">ssst</text>
-                            {{-- Biji kopi kecil di kaki cup --}}
-                            <ellipse cx="786" cy="408" rx="7" ry="11" transform="rotate(25 786 408)" stroke="#737370" stroke-width="1.5"/>
-                            <ellipse cx="912" cy="412" rx="7" ry="11" transform="rotate(-20 912 412)" stroke="#737370" stroke-width="1.5"/>
-                            {{-- Chip label --}}
-                            <g class="illo-label">
-                                <rect x="770" y="52" width="160" height="32" rx="16" fill="#f4f4f0"/>
-                                <text x="850" y="74" text-anchor="middle" font-family="'Creato Display',sans-serif" font-weight="700" font-size="14" fill="#111110">Menu →</text>
-                            </g>
+                        {{-- PERABOT KECIL DI COUNTER --}}
+                        <g stroke-width="3">
+                            <path d="M 312 421 H 333 V 432 Q 333 438 323 438 Q 312 438 312 432 Z"/>
+                            <path d="M 333 423 Q 341 423 341 429 Q 341 435 333 435"/>
+                            <ellipse cx="325" cy="440" rx="17" ry="3.5" opacity="0.6"/>
+                            <path d="M 318 415 q 3 -5 0 -10 M 326 415 q -3 -5 0 -10" opacity="0.45" stroke-width="2"/>
+                        </g>
+                        <g stroke-width="3">
+                            <path d="M 806 404 H 832 V 433 H 806 Z"/>
+                            <path d="M 811 410 H 827 V 421 H 811 Z" stroke-width="2" opacity="0.6"/>
+                            <path d="M 819 433 V 440 M 810 440 H 828"/>
+                        </g>
+                        <g stroke-width="2.5">
+                            <path d="M 1042 412 H 1060 V 419 H 1042 Z"/>
+                            <path d="M 1040 420 H 1062 V 428 H 1040 Z"/>
+                            <path d="M 1042 429 H 1060 V 437 H 1042 Z"/>
+                        </g>
+                        <g stroke-width="2" opacity="0.7">
+                            <ellipse cx="790" cy="431" rx="5" ry="3" transform="rotate(25 790 431)"/>
+                            <ellipse cx="800" cy="435" rx="5" ry="3" transform="rotate(-20 800 435)"/>
+                            <ellipse cx="1072" cy="433" rx="5" ry="3" transform="rotate(15 1072 433)"/>
+                        </g>
+                        <g stroke-width="4">
+                            <path d="M 1200 527 H 1228 L 1223 560 H 1205 Z"/>
+                            <path d="M 1214 527 Q 1214 505 1198 492"/>
+                            <path d="M 1214 527 Q 1215 498 1215 484"/>
+                            <path d="M 1214 527 Q 1215 505 1231 494"/>
                         </g>
 
-                        {{-- ░░ ZONA 5 · MERCH — rak gantung: kaos, totebag, tumbler → section #merch ░░ --}}
-                        <g class="illo" tabindex="0" role="button" aria-label="Merchandise SSST"
-                           @click="scrollTo('#merch')" @keydown.enter="scrollTo('#merch')">
-                            {{-- Rak --}}
-                            <line x1="975" y1="256" x2="975" y2="430" stroke="#f4f4f0" stroke-width="3.5"/>
-                            <line x1="1145" y1="256" x2="1145" y2="430" stroke="#f4f4f0" stroke-width="3.5"/>
-                            <line x1="968" y1="256" x2="1152" y2="256" stroke="#f4f4f0" stroke-width="3.5" stroke-linecap="round"/>
-                            {{-- Hanger + kaos --}}
-                            <g class="swing">
-                                <line x1="1030" y1="256" x2="1030" y2="278" stroke="#f4f4f0" stroke-width="2"/>
-                                <path d="M1030,282 C1018,286 1012,296 1012,308 L1048,308 C1048,296 1042,286 1030,282 Z" fill="#212120" stroke="#f4f4f0" stroke-width="2.5"/>
-                                <text x="1030" y="304" text-anchor="middle" font-family="'Creato Display',sans-serif" font-weight="900" font-size="11" fill="#f4f4f0">ssst</text>
-                            </g>
-                            {{-- Totebag digantung --}}
-                            <g class="swing d2">
-                                <path d="M1105,256 C1105,272 1105,268 1105,278" stroke="#f4f4f0" stroke-width="2"/>
-                                <path d="M1092,280 C1092,268 1118,268 1118,280" stroke="#f4f4f0" stroke-width="2.5" fill="none"/>
-                                <path d="M1084,280 L1126,280 L1122,352 L1088,352 Z" fill="#212120" stroke="#f4f4f0" stroke-width="2.5"/>
-                                <circle cx="1097" cy="308" r="2" fill="#f4f4f0"/>
-                                <circle cx="1113" cy="308" r="2" fill="#f4f4f0"/>
-                                <path d="M1099,318 Q1105,323 1111,318" stroke="#f4f4f0" stroke-width="1.5" fill="none"/>
-                            </g>
-                            {{-- Tumbler di tanah --}}
-                            <rect x="1158" y="376" width="18" height="46" rx="6" fill="#212120" stroke="#f4f4f0" stroke-width="2.5"/>
-                            <rect x="1161" y="368" width="12" height="10" rx="3" fill="#f4f4f0"/>
-                            {{-- Chip label --}}
-                            <g class="illo-label">
-                                <rect x="980" y="52" width="160" height="32" rx="16" fill="#f4f4f0"/>
-                                <text x="1060" y="74" text-anchor="middle" font-family="'Creato Display',sans-serif" font-weight="700" font-size="14" fill="#111110">Merch →</text>
-                            </g>
+                        {{-- DOODLE AMBIENT --}}
+                        <g stroke-width="2.5" opacity="0.35">
+                            <path d="M 560 72 q 6 -6 12 0 q 6 -6 12 0"/>
+                            <path d="M 380 240 q 5 -5 10 0 q 5 -5 10 0"/>
+                            <path d="M 1016 190 l 4 -10 l 4 10 l 10 4 l -10 4 l -4 10 l -4 -10 l -10 -4 z"/>
+                            <path d="M 1288 200 l 3 -8 l 3 8 l 8 3 l -8 3 l -3 8 l -3 -8 l -8 -3 z"/>
                         </g>
+                    </g>
 
-                        {{-- ░░ ZONA 6 · ABOUT — orang selfie (sosmed) → footer #about ░░ --}}
-                        <g class="illo" tabindex="0" role="button" aria-label="Tentang SSST & sosial media"
-                           @click="scrollTo('#about')" @keydown.enter="scrollTo('#about')">
-                            {{-- Orang berdiri membelakangi (selfie) --}}
-                            <circle cx="1235" cy="196" r="14" fill="#1a1a18" stroke="#f4f4f0" stroke-width="2.5"/>
-                            <path d="M1224,192 C1227,183 1243,183 1246,192" fill="#f4f4f0"/>
-                            <line x1="1235" y1="210" x2="1235" y2="290" stroke="#f4f4f0" stroke-width="3.5" stroke-linecap="round"/>
-                            {{-- Lengan pegang HP --}}
-                            <polyline points="1235,228 1272,222 1296,206" stroke="#f4f4f0" stroke-width="3" stroke-linecap="round" fill="none"/>
-                            <rect x="1288" y="188" width="26" height="42" rx="5" fill="#212120" stroke="#f4f4f0" stroke-width="2.5"/>
-                            <circle cx="1301" cy="196" r="2.5" fill="#f4f4f0"/>
-                            {{-- Kaki --}}
-                            <line x1="1235" y1="290" x2="1222" y2="352" stroke="#f4f4f0" stroke-width="3" stroke-linecap="round"/>
-                            <line x1="1235" y1="290" x2="1250" y2="352" stroke="#f4f4f0" stroke-width="3" stroke-linecap="round"/>
-                            <rect x="1212" y="350" width="20" height="8" rx="3" fill="#f4f4f0"/>
-                            <rect x="1244" y="350" width="20" height="8" rx="3" fill="#f4f4f0"/>
-                            {{-- Love / like melayang (animated) --}}
-                            <g class="heart" fill="#f4f4f0">
-                                <path d="M1326,150 C1326,142 1318,142 1318,150 C1318,142 1310,142 1310,150 C1310,158 1318,164 1318,164 C1318,164 1326,158 1326,150 Z" transform="scale(1.15) translate(-46,-22)"/>
-                            </g>
-                            <g class="heart d2" fill="none" stroke="#f4f4f0" stroke-width="2">
-                                <path d="M1356,112 C1356,106 1350,106 1350,112 C1350,106 1344,106 1344,112 C1344,118 1350,122 1350,122 C1350,122 1356,118 1356,112 Z"/>
-                            </g>
-                            {{-- Sparkle --}}
-                            <path d="M1330,80 L1330,92 M1324,86 L1336,86" stroke="#737370" stroke-width="2" stroke-linecap="round"/>
-                            {{-- Chip label --}}
-                            <g class="illo-label">
-                                <rect x="1215" y="52" width="160" height="32" rx="16" fill="#f4f4f0"/>
-                                <text x="1295" y="74" text-anchor="middle" font-family="'Creato Display',sans-serif" font-weight="700" font-size="14" fill="#111110">About →</text>
-                            </g>
-                        </g>
+                    {{-- TEKS (tanpa filter rough biar tajam) --}}
+                    <g fill="#f5f5f7" font-family="'SSSTeam Baligo', system-ui, sans-serif" text-anchor="middle">
+                        <text x="970" y="114" font-size="25" letter-spacing="6" opacity="0.92">MENU</text>
+                        <text x="705" y="87" font-size="26" letter-spacing="3" opacity="0.95">SSST</text>
+                        <text x="675" y="522" font-size="24" letter-spacing="8" opacity="0.3">SSST</text>
+                    </g>
+                </svg>
 
-                        {{-- ░░ Ambient: beans floating + burung + semak kecil ░░ --}}
-                        <g class="beans" opacity="0.18" stroke="#f4f4f0" stroke-width="1.5" fill="none">
-                            <ellipse cx="360" cy="330" rx="7" ry="11" transform="rotate(25 360 330)"/>
-                            <path d="M360 320 Q356 330 360 340"/>
-                            <ellipse cx="760" cy="90" rx="7" ry="11" transform="rotate(-30 760 90)"/>
-                            <path d="M760 80 Q764 90 760 100"/>
-                            <ellipse cx="1180" cy="140" rx="6" ry="10" transform="rotate(40 1180 140)"/>
-                        </g>
-                        <path d="M960,70 Q966,62 972,70 Q978,62 984,70" stroke="#737370" stroke-width="2" fill="none"/>
-                        <path d="M300,420 Q306,412 312,420 Q318,412 324,420" stroke="#737370" stroke-width="2" fill="none"/>
-                        <g stroke="#737370" stroke-width="2" stroke-linecap="round">
-                            <line x1="705" y1="430" x2="705" y2="418"/>
-                            <line x1="711" y1="430" x2="714" y2="420"/>
-                            <line x1="699" y1="430" x2="696" y2="420"/>
-                        </g>
+                {{-- 6 HOTSPOT = doodle asli (line-art) --}}
+                <button type="button" class="scene-zone scene-zone--loc" @click="scrollTo('#outlet')" aria-label="Lokasi kedai SSST">
+                    <img src="{{ $heroLine('loc') }}" alt="" draggable="false" loading="lazy">
+                    <span class="scene-zone-label">Lokasi <span aria-hidden="true">→</span></span>
+                </button>
 
-                    </svg>
+                <button type="button" class="scene-zone scene-zone--gallery" @click="scrollTo('#gallery')" aria-label="Galeri foto SSST">
+                    <img src="{{ $heroLine('gallery') }}" alt="" draggable="false" loading="lazy">
+                    <span class="scene-zone-label">Galeri <span aria-hidden="true">→</span></span>
+                </button>
 
-                    {{-- ── Cursor spotlight — glow mengikuti kursor ── --}}
-                    <div class="spotlight" aria-hidden="true"></div>
-                </div>
+                <button type="button" class="scene-zone scene-zone--story" @click="scrollTo('#cerita')" aria-label="Cerita SSST">
+                    <img src="{{ $heroLine('story') }}" alt="" draggable="false" loading="lazy">
+                    <span class="scene-zone-label">Cerita <span aria-hidden="true">→</span></span>
+                </button>
+
+                <button type="button" class="scene-zone scene-zone--menu" @click="scrollTo('#menu')" aria-label="Menu kopi SSST">
+                    <img src="{{ $heroLine('menu') }}" alt="" draggable="false" loading="lazy">
+                    <span class="scene-zone-label">Menu <span aria-hidden="true">→</span></span>
+                </button>
+
+                <button type="button" class="scene-zone scene-zone--merch" @click="scrollTo('#merch')" aria-label="Merchandise SSST">
+                    <img src="{{ $heroLine('merch') }}" alt="" draggable="false" loading="lazy">
+                    <span class="scene-zone-label">Merch <span aria-hidden="true">→</span></span>
+                </button>
+
+                <button type="button" class="scene-zone scene-zone--about" @click="scrollTo('#about')" aria-label="Tentang SSST dan sosial media">
+                    <img src="{{ $heroLine('about') }}" alt="" draggable="false" loading="lazy">
+                    <span class="scene-zone-label">About <span aria-hidden="true">→</span></span>
+                </button>
+
             </div>
         </div>
 
+        {{-- Cursor spotlight — glow mengikuti kursor --}}
+        <div class="spotlight" aria-hidden="true"></div>
     </div>
 </section>
 
@@ -333,7 +334,7 @@
 {{-- ═══════════════════════════════════════════════
      02 · MENU
 ═══════════════════════════════════════════════ --}}
-<section id="menu" class="theme-light"
+<section id="menu" class="theme-light section-bg"
     x-data="{
         activeTab: '{{ $categories->first()->slug ?? 'coffee' }}',
         sel: 0,
@@ -342,7 +343,7 @@
         get visible() { return this.items.filter(i => i.cat === this.activeTab); },
         get cur() { return this.items[this.sel]; }
     }"
-    style="padding: 6rem 0; background: var(--black); border-bottom: 1px solid var(--border);">
+    style="padding: 6rem 0; background-color: var(--black); border-bottom: 1px solid var(--border); {{ $bgUrl('menu') }}">
     <div class="section-wrap">
         <div class="menu-split">
 
@@ -369,25 +370,106 @@
                         <h2 class="t-h1 c-white">Ringkas,<br>familiar.</h2>
                     </div>
 
-                    {{-- Delivery Partners --}}
+                    {{-- Delivery Partners — klik otomatis buka outlet terdekat yang sedang buka --}}
                     <div>
                         <p class="t-label c-mid" style="margin-bottom: 0.75rem;">Pesan antar via</p>
-                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
-                            {{-- TODO: ganti # dengan URL GrabFood outlet --}}
-                            <a href="#" target="_blank" rel="noopener" class="partner-badge">
+                        @php
+                            $outletDelivery = $outlets->map(fn($o) => [
+                                'name'          => $o->name,
+                                'opening_hours' => $o->opening_hours,
+                                'lat'           => $o->latitude,
+                                'lng'           => $o->longitude,
+                                'grabfood_url'  => $o->grabfood_url,
+                                'gofood_url'    => $o->gofood_url,
+                                'shopeefood_url'=> $o->shopeefood_url,
+                            ])->values();
+                        @endphp
+                        <div x-data="{
+                            outlets: {{ Js::from($outletDelivery) }},
+                            isOpen(hours) {
+                                // Jam buka format '07.00 - 21.00' (pakai WIB, karena outlet di Bandung)
+                                if (!hours) return true;
+                                const m = String(hours).match(/(\d{1,2})[.:](\d{2})\s*[-–—]\s*(\d{1,2})[.:](\d{2})/);
+                                if (!m) return true;
+                                let cur;
+                                try {
+                                    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+                                    cur = (+parts.find(p => p.type === 'hour').value) * 60 + (+parts.find(p => p.type === 'minute').value);
+                                } catch (e) {
+                                    const n = new Date();
+                                    cur = n.getHours() * 60 + n.getMinutes();
+                                }
+                                const start = (+m[1]) * 60 + (+m[2]);
+                                const end = (+m[3]) * 60 + (+m[4]);
+                                if (start === end) return true; // 24 jam
+                                return end > start ? (cur >= start && cur < end) : (cur >= start || cur < end);
+                            },
+                            openDelivery(platform) {
+                                const key = platform + '_url';
+                                // Filter outlet yang punya URL platform tersebut
+                                const avail = this.outlets.filter(o => o[key]);
+                                if (!avail.length) {
+                                    alert('URL delivery belum diisi di admin. Hubungi admin SSST.');
+                                    return;
+                                }
+                                // Utamakan outlet yang sedang buka; kalau semuanya tutup, tetap pilih terdekat
+                                const openNow = avail.filter(o => this.isOpen(o.opening_hours));
+                                const pool = openNow.length ? openNow : avail;
+                                const located = pool.filter(o => o.lat && o.lng);
+
+                                // Buka tab dulu (sinkron saat klik) supaya tidak diblokir popup blocker
+                                // waktu nunggu izin lokasi.
+                                const win = window.open('', '_blank');
+                                const go = (outlet) => {
+                                    if (win) {
+                                        win.opener = null;
+                                        win.location.href = outlet[key];
+                                    } else {
+                                        window.open(outlet[key], '_blank', 'noopener');
+                                    }
+                                };
+
+                                // Tanpa koordinat / hanya 1 kandidat → langsung buka
+                                if (located.length <= 1 || !navigator.geolocation) {
+                                    go(located[0] || pool[0]);
+                                    return;
+                                }
+                                navigator.geolocation.getCurrentPosition(
+                                    (pos) => {
+                                        const { latitude: lat, longitude: lng } = pos.coords;
+                                        let nearest = located[0];
+                                        let minDist = Infinity;
+                                        located.forEach(o => {
+                                            const dLat = (o.lat - lat) * 111.32;
+                                            const dLng = (o.lng - lng) * 111.32 * Math.cos(lat * Math.PI / 180);
+                                            const dist = dLat * dLat + dLng * dLng;
+                                            if (dist < minDist) { minDist = dist; nearest = o; }
+                                        });
+                                        go(nearest);
+                                    },
+                                    () => go(pool[0]), // izin lokasi ditolak → outlet pertama yang sedang buka
+                                    { timeout: 8000, maximumAge: 300000 }
+                                );
+                            }
+                        }" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                            <button type="button" class="partner-badge"
+                                    @click="openDelivery('grabfood')"
+                                    title="Buka GrabFood outlet SSST terdekat">
                                 <span style="width:8px; height:8px; border-radius:50%; background:#00b14f; flex-shrink:0;"></span>
                                 GrabFood
-                            </a>
-                            {{-- TODO: ganti # dengan URL GoFood outlet --}}
-                            <a href="#" target="_blank" rel="noopener" class="partner-badge">
+                            </button>
+                            <button type="button" class="partner-badge"
+                                    @click="openDelivery('gofood')"
+                                    title="Buka GoFood outlet SSST terdekat">
                                 <span style="width:8px; height:8px; border-radius:50%; background:#e62129; flex-shrink:0;"></span>
                                 GoFood
-                            </a>
-                            {{-- TODO: ganti # dengan URL ShopeeFood outlet --}}
-                            <a href="#" target="_blank" rel="noopener" class="partner-badge">
+                            </button>
+                            <button type="button" class="partner-badge"
+                                    @click="openDelivery('shopeefood')"
+                                    title="Buka ShopeeFood outlet SSST terdekat">
                                 <span style="width:8px; height:8px; border-radius:50%; background:#f05123; flex-shrink:0;"></span>
                                 ShopeeFood
-                            </a>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -426,7 +508,7 @@
 {{-- ═══════════════════════════════════════════════
      03 · MERCH — Tokopedia Integration
 ═══════════════════════════════════════════════ --}}
-<section id="merch" style="padding: 6rem 0; background: var(--dark); border-bottom: 1px solid var(--border);">
+<section id="merch" class="section-bg" style="padding: 6rem 0; background-color: var(--dark); border-bottom: 1px solid var(--border); {{ $bgUrl('merch') }}">
     <div class="section-wrap">
 
         <p class="t-label c-mid" style="margin-bottom: 0.75rem;">Merchandise</p>
@@ -525,7 +607,7 @@
 {{-- ═══════════════════════════════════════════════
      04 · GALLERY
 ═══════════════════════════════════════════════ --}}
-<section id="gallery" class="theme-light" style="padding: 6rem 0; background: var(--dark); border-bottom: 1px solid var(--border);">
+<section id="gallery" class="theme-light section-bg" style="padding: 6rem 0; background-color: var(--black); border-bottom: 1px solid var(--border); {{ $bgUrl('gallery') }}">
     <div style="max-width: 1320px; margin: 0 auto;">
 
         {{-- Header (full width) --}}
@@ -579,7 +661,7 @@
 {{-- ═══════════════════════════════════════════════
      05 · CERITA SSST COFFEE
 ═══════════════════════════════════════════════ --}}
-<section id="cerita" class="doodle-bg" style="padding: 6rem 0; background: var(--black); border-bottom: 1px solid var(--border); {{ !empty($doodles) ? '--doodle-url: url(' . $doodles[0] . ');' : '' }}">
+<section id="cerita" class="theme-light section-bg" style="padding: 6rem 0; background-color: var(--black); border-bottom: 1px solid var(--border); {{ $bgUrl('cerita') }}">
     <div class="section-wrap">
 
         <div class="grid-2">
@@ -642,7 +724,7 @@
 {{-- ═══════════════════════════════════════════════
      06 · OUTLET / LOKASI
 ═══════════════════════════════════════════════ --}}
-<section id="outlet" class="doodle-bg" style="padding: 6rem 0; background: var(--black); border-bottom: 1px solid var(--border); {{ !empty($doodles) ? '--doodle-url: url(' . $doodles[0] . ');' : '' }}">
+<section id="outlet" class="section-bg" style="padding: 6rem 0; background-color: var(--black); border-bottom: 1px solid var(--border); {{ $bgUrl('outlet') }}">
     <div class="section-wrap">
 
         {{-- Header --}}
@@ -709,19 +791,25 @@
                             @endif
                         </div>
 
-                        {{-- Delivery links per outlet --}}
+                        {{-- Link delivery per outlet (hanya tampil kalau URL-nya sudah diisi) --}}
+                        @php
+                            $outletDeliveryLinks = [
+                                ['url' => $outlet->grabfood_url,   'label' => 'GrabFood',   'color' => '#00b14f'],
+                                ['url' => $outlet->gofood_url,     'label' => 'GoFood',     'color' => '#e62129'],
+                                ['url' => $outlet->shopeefood_url, 'label' => 'ShopeeFood', 'color' => '#f05123'],
+                            ];
+                        @endphp
+                        @if(collect($outletDeliveryLinks)->contains(fn($l) => $l['url']))
                         <div style="margin-top:1rem; display:flex; flex-wrap:wrap; gap:0.5rem;">
-                            {{-- TODO: ganti # dengan URL GrabFood/GoFood/ShopeeFood outlet {{ $outlet->name }} --}}
-                            <a href="#" target="_blank" rel="noopener" class="partner-badge" style="padding:0.35rem 0.75rem; font-size:0.65rem;">
-                                <span style="width:6px;height:6px;border-radius:50%;background:#00b14f;flex-shrink:0;"></span>GrabFood
-                            </a>
-                            <a href="#" target="_blank" rel="noopener" class="partner-badge" style="padding:0.35rem 0.75rem; font-size:0.65rem;">
-                                <span style="width:6px;height:6px;border-radius:50%;background:#e62129;flex-shrink:0;"></span>GoFood
-                            </a>
-                            <a href="#" target="_blank" rel="noopener" class="partner-badge" style="padding:0.35rem 0.75rem; font-size:0.65rem;">
-                                <span style="width:6px;height:6px;border-radius:50%;background:#f05123;flex-shrink:0;"></span>ShopeeFood
-                            </a>
+                            @foreach($outletDeliveryLinks as $link)
+                                @if($link['url'])
+                                <a href="{{ $link['url'] }}" target="_blank" rel="noopener" class="partner-badge" style="padding:0.35rem 0.75rem; font-size:0.65rem;">
+                                    <span style="width:6px;height:6px;border-radius:50%;background:{{ $link['color'] }};flex-shrink:0;"></span>{{ $link['label'] }}
+                                </a>
+                                @endif
+                            @endforeach
                         </div>
+                        @endif
                     </div>
                 </div>
 
@@ -736,7 +824,7 @@
 {{-- ═══════════════════════════════════════════════
      07 · FOOTER
 ═══════════════════════════════════════════════ --}}
-<footer id="about" style="background: var(--dark); border-top: 1px solid var(--border); padding: 5rem 0 3rem; scroll-margin-top: 80px;">
+<footer id="about" class="section-bg" style="background-color: var(--dark); border-top: 1px solid var(--border); padding: 5rem 0 3rem; scroll-margin-top: 80px; {{ $bgUrl('about') }}">
     <div class="section-wrap">
 
         {{-- Top row: Brand + Social + Nav --}}

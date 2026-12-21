@@ -50,19 +50,60 @@ Cari `TODO: Ganti div placeholder ini dengan:` di section Lokasi, ikuti contohny
 Sudah dipakai dari `public/images/logo.png`. Tinggal **timpa file** itu kalau mau ganti
 (rasio persegi/transparan, putih atau hitam — sesuai brand book).
 
+### Gambar hero (ilustrasi panorama interaktif)
+Hero sekarang berupa **satu scene kafe monokrom (line-art)** dengan 6 hotspot interaktif,
+bukan deretan gambar terpisah.
+```
+Doodle asli (sumber)   : public/images/hero/{loc,gallery,story,menu,merch,about}.png
+Dipakai di hero        : public/images/hero/line/{loc,gallery,story,menu,merch,about}.png
+                          (garis putih transparan — latar putih dibuang agar menyatu dengan scene)
+Ruang kafe, counter, lampu, papan menu : SVG inline di resources/views/landing.blade.php
+Posisi 6 hotspot       : public/css/landing.css (.scene-zone--loc ... --about)
+```
+Untuk mengganti gambar, timpa file di folder `public/images/hero/line/` dengan nama yang sama.
+Urutan hotspot: Lokasi → Galeri → Cerita → Menu → Merch → About.
+Keterangan (label) hanya muncul saat kursor hover / fokus ke gambarnya.
+
+### Background tiap section
+```
+Folder : public/images/background/
+Nama   : Landing.png (hero), Menu.png, Merch.png, IG SSST.png (galeri),
+         Cerita.png, Outlet.png, About.png (footer)
+```
+Background otomatis dipasang `cover` + rata tengah. Section yang memakai
+background terang (`Menu.png`, `IG SSST.png`, `Cerita.png`) otomatis bertema terang.
+
 ---
 
 ## 2. LINK — edit di `landing.blade.php`
 
-### Link GoFood / GrabFood / ShopeeFood (atas section Menu)
-Cari: `TODO: ganti # dengan URL` → ganti `href="#"` dengan URL asli, contoh:
-```html
-<a href="https://food.grab.com/id/id/restaurant/ssst-coffee-cibeunying/..." ...>
+### Link GoFood / GrabFood / ShopeeFood
+Diisi di database (tabel `outlets`), bukan di file blade. Tiap outlet punya 3 kolom:
+`grabfood_url`, `gofood_url`, `shopeefood_url`.
+
+Buka Laragon Terminal, jalankan `php artisan tinker`, lalu tempel contoh ini (ganti nama
+outlet dan URL-nya):
+```php
+App\Models\Outlet::where('name', 'Pajajaran')->update([
+    'grabfood_url'   => 'https://food.grab.com/id/id/restaurant/ssst-coffee-pajajaran/...',
+    'gofood_url'     => 'https://gofood.co.id/bandung/restaurant/ssst-coffee-pajajaran-...',
+    'shopeefood_url' => 'https://shopee.co.id/universal-link/now-food/shop/...',
+]);
 ```
 
-### Link per outlet (di kartu Lokasi)
-Cari: `TODO: ganti # dengan URL GrabFood/GoFood/ShopeeFood outlet` —
-ada 3 link di tiap kartu outlet, isi sesuai toko tersebut.
+Cara kerja tombol GrabFood / GoFood / ShopeeFood di section Menu:
+- Waktu diklik, website cek outlet mana yang **punya URL platform itu** dan **sedang buka**
+  (dibaca dari kolom `opening_hours`), lalu pilih yang **terdekat** dari lokasi pengunjung.
+- Lokasi pengunjung diminta izin lewat browser. Kalau ditolak / tidak tersedia → langsung
+  buka outlet pertama yang sedang buka.
+- Kalau **semua outlet sedang tutup**, tetap dibuka outlet terdekat (biar pengunjung bisa
+  lihat sendiri status di aplikasi).
+- Syarat cek lokasi: website dibuka lewat **HTTPS** (atau `localhost`). Di HTTP biasa browser
+  tidak mengizinkan, jadi tombol langsung buka outlet pertama yang sedang buka.
+- Jarak dihitung dari kolom `latitude` & `longitude` tiap outlet. Perkiraan koordinat
+  ke-4 outlet sudah diisi di seeder — silakan koreksi kalau perlu.
+- Link delivery di tiap kartu Lokasi otomatis pakai kolom yang sama, dan hanya muncul
+  kalau URL-nya sudah diisi.
 
 ### Link Tokopedia per produk merch
 Cari: `TODO: ganti href dengan URL Tokopedia` — atau lebih gampang:

@@ -16,11 +16,18 @@ class Outlet extends Model
         'opening_hours',
         'phone',
         'maps_url',
+        'grabfood_url',
+        'gofood_url',
+        'shopeefood_url',
+        'latitude',
+        'longitude',
         'sort_order',
     ];
 
     protected $casts = [
         'sort_order' => 'integer',
+        'latitude'   => 'float',
+        'longitude'  => 'float',
     ];
 }
 
