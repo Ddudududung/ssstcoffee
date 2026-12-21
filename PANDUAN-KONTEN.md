@@ -1,8 +1,8 @@
 # PANDUAN KONTEN — SSST Coffee Website
 
-Panduan buat owner/tim buat ganti link & nambah gambar **tanpa ngerti kode**.
-Semua file yang perlu diubah ada di **satu file**: `resources/views/landing.blade.php`.
-Cari (Ctrl+F) kata kunci `TODO` — semua titik yang perlu diisi udah ditandai.
+Panduan buat owner/tim buat ganti link, nambah gambar, dan update konten **tanpa ngerti kode**.
+Halaman utama ada di `resources/views/landing.blade.php`; data menu/outlet/produk di database.
+Gambar cukup ditaruh di folder `public/images/...` (lihat aturan nama di bawah).
 
 ---
 
@@ -32,19 +32,23 @@ Nama   : nama produk di database, aturan sama
 ```
 Contoh: `totebag.jpg`, `tumbler-stainless.jpg`
 
-### Foto galeri
-```
-Folder : public/images/gallery/
-```
-Lalu buka `landing.blade.php`, cari `TODO: Ganti setiap div.gallery-item`,
-ganti placeholder dengan blok `<img>` yang contohnya sudah ditulis di situ.
+### Foto galeri (carousel)
+Galeri tidak lagi memakai folder `public/images/gallery/`. Slide diambil dari foto asli yang sudah ada:
+- `public/images/outlets/{nama-outlet}.jpg` (suasana kedai)
+- `public/images/menu/{nama-item}.jpg` (minuman)
+- `public/images/merch/{file}.jpg` (produk)
+
+Daftar slide, urutan, label, dan judulnya diatur di `$galleryPlan` pada
+`app/Http/Controllers/LandingController.php`. Slide hanya muncul kalau file gambarnya ada.
+Kartu ajakan event WhatsApp selalu jadi slide terakhir. Jumlah slide per layar: 1 (HP),
+2 (tablet ≥700px), 3 (desktop ≥1100px).
 
 ### Foto ambience outlet
 ```
 Folder : public/images/outlets/
 Nama   : nama outlet → cibeunying.jpg, buah-batu.jpg, margahayu.jpg, pajajaran.jpg
 ```
-Cari `TODO: Ganti div placeholder ini dengan:` di section Lokasi, ikuti contohnya.
+Foto otomatis dipakai kalau filenya ada; kalau belum ada, kartu tetap tampil tanpa foto.
 
 ### Logo
 Sudah dipakai dari `public/images/logo.png`. Tinggal **timpa file** itu kalau mau ganti
@@ -62,7 +66,8 @@ Posisi 6 hotspot       : public/css/landing.css (.scene-zone--loc ... --about)
 ```
 Untuk mengganti gambar, timpa file di folder `public/images/hero/line/` dengan nama yang sama.
 Urutan hotspot: Lokasi → Galeri → Cerita → Menu → Merch → About.
-Keterangan (label) hanya muncul saat kursor hover / fokus ke gambarnya.
+Di HP/tablet (dan layar pendek) label selalu tampil; di desktop label muncul saat kursor hover
+atau fokus keyboard. Semua hotspot bisa diketuk/diklik untuk lompat ke section terkait.
 
 ### Background tiap section
 ```
@@ -91,24 +96,19 @@ App\Models\Outlet::where('name', 'Pajajaran')->update([
 ]);
 ```
 
-Cara kerja tombol GrabFood / GoFood / ShopeeFood di section Menu:
-- Waktu diklik, website cek outlet mana yang **punya URL platform itu** dan **sedang buka**
-  (dibaca dari kolom `opening_hours`), lalu pilih yang **terdekat** dari lokasi pengunjung.
-- Lokasi pengunjung diminta izin lewat browser. Kalau ditolak / tidak tersedia → langsung
-  buka outlet pertama yang sedang buka.
-- Kalau **semua outlet sedang tutup**, tetap dibuka outlet terdekat (biar pengunjung bisa
-  lihat sendiri status di aplikasi).
-- Syarat cek lokasi: website dibuka lewat **HTTPS** (atau `localhost`). Di HTTP biasa browser
-  tidak mengizinkan, jadi tombol langsung buka outlet pertama yang sedang buka.
-- Jarak dihitung dari kolom `latitude` & `longitude` tiap outlet. Perkiraan koordinat
-  ke-4 outlet sudah diisi di seeder — silakan koreksi kalau perlu.
-- Link delivery di tiap kartu Lokasi otomatis pakai kolom yang sama, dan hanya muncul
-  kalau URL-nya sudah diisi.
+Cara kerja link delivery:
+- Di kartu Lokasi, tombol GrabFood / GoFood / ShopeeFood hanya muncul untuk outlet yang
+  URL-nya sudah diisi. Link langsung membuka halaman outlet di aplikasi/web platform itu.
+- Di section Menu ada blok "Pesan antar via" yang hanya muncul kalau minimal satu outlet
+  punya URL platform tersebut. Tombolnya menggulir pengunjung ke kartu Lokasi (`#outlet`),
+  tempat link asli per outlet berada — bukan langsung checkout.
+- Selama ketiga kolom URL masih kosong, blok di Menu dan tombol di kartu Lokasi tidak tampil.
+- Jam buka outlet diambil dari kolom `opening_hours`; status "Buka sekarang / Tutup" dihitung
+  otomatis dengan zona waktu Bandung (Asia/Jakarta).
 
 ### Link Tokopedia per produk merch
-Cari: `TODO: ganti href dengan URL Tokopedia` — atau lebih gampang:
-isi kolom `tokopedia_url` di tabel `products` (lewat panel admin / database),
-website otomatis memakainya.
+Isi kolom `tokopedia_url` di tabel `products` (lewat panel admin / database).
+Kalau kolom itu kosong, tombol Tokopedia memakai `https://www.tokopedia.com`.
 
 ### Google Maps outlet
 Isi kolom `maps_url` di tabel `outlets` (format bebas, link share Google Maps).
@@ -135,7 +135,9 @@ Setelah itu **hard refresh** browser (Ctrl+F5).
 
 ## 4. CETAK WARNA & FONT (referensi cepat)
 
-- Hitam `#1d1d1f` · Abu gelap `#48484A` · Abu sedang `#737375` · Abu terang `#9F9FA1` · Abu muda `#CACACC` · Putih `#f5f5f7`
+- Tema gelap: latar `#111110`, permukaan `#1d1b18`, teks `#f4f1ea`, teks sekunder `#c9c3b8`, aksen `#e8b27c`
+- Tema terang (Menu, Galeri, Cerita): latar `#f2efe8`, permukaan `#fbf9f4`, teks `#1d1a15`, aksen `#8a4e1b`
+- Status buka: hijau `#6fbf8b` (gelap) / `#2f7d4f` (terang)
 - Judul = Creato Display (ExtraBold/Bold) · Isi = Creato Display (Regular/Medium) · Aksen tulisan tangan = Kopi Susu · Logo/kata kunci = Baligo
 
 ---
