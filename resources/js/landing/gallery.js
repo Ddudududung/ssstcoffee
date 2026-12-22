@@ -441,3 +441,151 @@ export function initGallery() {
         carousel.removeEventListener('keydown', onKeyDown);
     };
 }
+
+/**
+ * Interactive stacked-deck gallery without vertical scroll-pinning.
+ * Keeps the layered card stack & GSAP animations, controlled via buttons, dots,
+ * keyboard arrows, or horizontal swipe.
+ */
+export function initGalleryDeck() {
+    const section = document.getElementById('gallery');
+    const carousel = section?.querySelector('[data-carousel]');
+    const track = carousel?.querySelector('[data-car-track]');
+    const slides = track ? Array.from(track.querySelectorAll('[data-car-slide]')) : [];
+    if (!section || !carousel || !track || slides.length < 2) return () => {};
+
+    const prevBtn = section.querySelector('[data-car-prev]');
+    const nextBtn = section.querySelector('[data-car-next]');
+    const currentEl = section.querySelector('[data-car-current]');
+    const totalEl = section.querySelector('[data-car-total]');
+    const progressEl = section.querySelector('[data-car-progress]');
+    const dotsEl = section.querySelector('[data-car-dots]');
+
+    section.classList.add('is-pinned-deck');
+    if (totalEl) totalEl.textContent = pad2(slides.length);
+
+    let activeIndex = 0;
+    const maxIndex = slides.length - 1;
+    const dots = [];
+
+    if (dotsEl) {
+        dotsEl.innerHTML = '';
+        slides.forEach((_, i) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'gallery-dot';
+            dot.setAttribute('aria-label', `Lihat kartu ${i + 1} dari ${slides.length}`);
+            dot.addEventListener('click', () => goToSlide(i));
+            dotsEl.appendChild(dot);
+            dots.push(dot);
+        });
+    }
+
+    const syncUI = (index) => {
+        if (currentEl) currentEl.textContent = pad2(index + 1);
+        if (prevBtn) prevBtn.disabled = index <= 0;
+        if (nextBtn) nextBtn.disabled = index >= maxIndex;
+        if (progressEl) {
+            gsap.to(progressEl, {
+                scaleX: Math.max(1 / slides.length, index / maxIndex),
+                duration: 0.35,
+                ease: 'power2.out',
+                overwrite: 'auto',
+            });
+        }
+        dots.forEach((dot, i) => {
+            const on = i === index;
+            dot.classList.toggle('is-active', on);
+            if (on) dot.setAttribute('aria-current', 'true');
+            else dot.removeAttribute('aria-current');
+        });
+    };
+
+    const renderDeck = (index, immediate = false) => {
+        const dur = immediate ? 0 : 0.45;
+        slides.forEach((slide, i) => {
+            gsap.set(slide, { zIndex: i + 1 });
+            if (i <= index) {
+                const depth = index - i;
+                const restRotation = i === index ? 0 : (i % 2 === 0 ? -1.4 : 1.4);
+                gsap.to(slide, {
+                    yPercent: 0,
+                    y: -depth * 14,
+                    scale: 1 - depth * 0.045,
+                    rotation: restRotation,
+                    autoAlpha: depth <= 3 ? Math.max(0.32, 1 - depth * 0.24) : 0,
+                    duration: dur,
+                    ease: 'power2.out',
+                    overwrite: 'auto',
+                });
+            } else {
+                gsap.to(slide, {
+                    yPercent: 110,
+                    y: 0,
+                    scale: 1.03,
+                    rotation: i % 2 === 0 ? -3 : 3,
+                    autoAlpha: 0,
+                    duration: dur,
+                    ease: 'power2.out',
+                    overwrite: 'auto',
+                });
+            }
+        });
+    };
+
+    const goToSlide = (targetIdx) => {
+        const clamped = Math.max(0, Math.min(maxIndex, targetIdx));
+        if (clamped === activeIndex) return;
+        activeIndex = clamped;
+        renderDeck(activeIndex);
+        syncUI(activeIndex);
+    };
+
+    const onPrev = () => goToSlide(activeIndex - 1);
+    const onNext = () => goToSlide(activeIndex + 1);
+    const onKeyDown = (event) => {
+        if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            onPrev();
+        } else if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            onNext();
+        } else if (event.key === 'Home') {
+            event.preventDefault();
+            goToSlide(0);
+        } else if (event.key === 'End') {
+            event.preventDefault();
+            goToSlide(maxIndex);
+        }
+    };
+
+    let touchStartX = 0;
+    const onTouchStart = (e) => { touchStartX = e.touches[0].clientX; };
+    const onTouchEnd = (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 40) {
+            if (dx < 0) onNext();
+            else onPrev();
+        }
+    };
+
+    prevBtn?.addEventListener('click', onPrev);
+    nextBtn?.addEventListener('click', onNext);
+    carousel.addEventListener('keydown', onKeyDown);
+    carousel.addEventListener('touchstart', onTouchStart, { passive: true });
+    carousel.addEventListener('touchend', onTouchEnd, { passive: true });
+
+    renderDeck(0, true);
+    syncUI(0);
+
+    return () => {
+        section.classList.remove('is-pinned-deck');
+        gsap.killTweensOf(slides);
+        gsap.set(slides, { clearProps: 'all' });
+        prevBtn?.removeEventListener('click', onPrev);
+        nextBtn?.removeEventListener('click', onNext);
+        carousel.removeEventListener('keydown', onKeyDown);
+        carousel.removeEventListener('touchstart', onTouchStart);
+        carousel.removeEventListener('touchend', onTouchEnd);
+    };
+}

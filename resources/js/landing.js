@@ -6,7 +6,7 @@ import { gsap, initSmoothScroll, refreshWhenSettled } from './landing/core';
 import { initNav } from './landing/nav';
 import { initHeroIntro, initHeroTilt, initHotspots } from './landing/hero';
 import { initMenu } from './landing/menu';
-import { initGallery, initGalleryPinned } from './landing/gallery';
+import { initGallery, initGalleryDeck } from './landing/gallery';
 import { initCart } from './landing/cart';
 import { initReveals, initScrollDriven, initDesktopScrollDriven, initMerch, initOutlets } from './landing/sections';
 
@@ -33,9 +33,9 @@ motion.add('(prefers-reduced-motion: no-preference)', () => {
     };
 });
 
-/* Desktop only: scroll-pinned layered gallery deck + pinned menu photo & drifts. */
+/* Desktop only: stacked-deck gallery (no scroll-pin) + pinned menu photo & drifts. */
 motion.add('(prefers-reduced-motion: no-preference) and (min-width: 900px)', () => {
-    const cleanupGallery = initGalleryPinned();
+    const cleanupGallery = initGalleryDeck();
     const cleanupDesktopScroll = initDesktopScrollDriven();
 
     return () => {
