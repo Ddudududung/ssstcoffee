@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MenuItem extends Model
 {
@@ -14,6 +15,8 @@ class MenuItem extends Model
         'category_id',
         'name',
         'description',
+        'tokopedia_url',
+        'shopee_url',
         'price_ice',
         'price_hot',
         'price_half_liter',
@@ -35,5 +38,14 @@ class MenuItem extends Model
     {
         return $this->belongsTo(Category::class);
     }
-}
 
+    public function analytics(): HasMany
+    {
+        return $this->hasMany(AnalyticsEvent::class);
+    }
+
+    public function photoUrl(): ?string
+    {
+        return \App\Support\ImageStore::url('menu', \Illuminate\Support\Str::slug($this->name));
+    }
+}

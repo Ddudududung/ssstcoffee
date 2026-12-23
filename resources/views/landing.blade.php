@@ -32,6 +32,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>SSST Coffee — Titik singgah, bukan destinasi</title>
     <meta name="description" content="SSST Coffee, coffee companion di Bandung. Titik singgah buat ngopi setelah makan, setelah lari, atau sebelum pulang.">
     <meta name="theme-color" content="#111110">
@@ -486,17 +487,29 @@
                                  data-menu-panel="{{ $cat->slug }}"
                                  @if ($i > 0) hidden @endif>
                                 @forelse ($catItems as $j => $it)
-                                    <button type="button"
-                                            class="menu-item {{ $i === 0 && $j === 0 ? 'is-active' : '' }}"
-                                            data-menu-item
-                                            data-name="{{ $it['name'] }}"
-                                            data-img="{{ $it['img'] }}"
-                                            data-desc="{{ $it['description'] }}">
-                                        <span class="menu-item__name">{{ $it['name'] }}</span>
-                                        @if ($it['description'])
-                                            <span class="menu-item__desc">{{ $it['description'] }}</span>
+                                    <div class="menu-row">
+                                        <button type="button"
+                                                class="menu-item {{ $i === 0 && $j === 0 ? 'is-active' : '' }}"
+                                                data-menu-item
+                                                data-name="{{ $it['name'] }}"
+                                                data-img="{{ $it['img'] }}"
+                                                data-desc="{{ $it['description'] }}">
+                                            <span class="menu-item__name">{{ $it['name'] }}</span>
+                                            @if ($it['description'])
+                                                <span class="menu-item__desc">{{ $it['description'] }}</span>
+                                            @endif
+                                        </button>
+                                        @if ($it['tokopedia_url'] || $it['shopee_url'])
+                                            <div class="menu-item__links">
+                                                @if ($it['tokopedia_url'])
+                                                    <a class="menu-link" href="{{ route('menu.click', [$it['id'], 'tokopedia']) }}" target="_blank" rel="noopener">Tokopedia ↗</a>
+                                                @endif
+                                                @if ($it['shopee_url'])
+                                                    <a class="menu-link" href="{{ route('menu.click', [$it['id'], 'shopee']) }}" target="_blank" rel="noopener">Shopee ↗</a>
+                                                @endif
+                                            </div>
                                         @endif
-                                    </button>
+                                    </div>
                                 @empty
                                     <p class="menu-empty">Belum ada item di kategori ini.</p>
                                 @endforelse
@@ -548,7 +561,6 @@
                                         }
                                     }
                                 }
-                                $prodDesc = \Illuminate\Support\Str::of($prod->description ?? '')->squish();
                             @endphp
                             <article class="merch-card" data-merch-card>
                                 <div class="merch-card__media">
@@ -559,9 +571,17 @@
                                     @endif
                                 </div>
                                 <div class="merch-card__body">
+                                    @php
+                                        $prodDesc = \Illuminate\Support\Str::of($prod->description ?? '')->squish();
+                                        $poOpen = $prod->isPoOpen();
+                                        $poLabel = $prod->poPeriodLabel();
+                                    @endphp
                                     <h3 class="merch-card__name">{{ $prod->name }}</h3>
                                     @if ($prodDesc->isNotEmpty())
                                         <p class="merch-card__desc">{{ $prodDesc }}</p>
+                                    @endif
+                                    @if ($poLabel)
+                                        <p class="merch-card__po">{{ $poLabel }}{{ $poOpen ? '' : ' · ditutup' }}</p>
                                     @endif
                                     <div class="merch-card__foot">
                                         <span class="price">{{ $prod->formatted_price }}</span>
@@ -572,8 +592,9 @@
                                                 data-product-name="{{ $prod->name }}"
                                                 data-product-price="{{ $prod->price }}"
                                                 data-product-img="{{ $merchImg ?? '' }}"
+                                                @disabled(! $poOpen)
                                                 aria-label="Tambah {{ $prod->name }} ke keranjang">
-                                            Tambah
+                                            {{ $poOpen ? 'Tambah' : 'PO ditutup' }}
                                         </button>
                                     </div>
                                 </div>
@@ -911,7 +932,7 @@
                 <h3 class="cart-done__title">Pesanan tercatat.</h3>
                 <p class="cart-done__code">Kode pesanan: <strong data-order-code>SSST-0000</strong></p>
                 <div class="cart-done__summary" data-order-summary></div>
-                <p class="cart-done__note">Pesanan tersimpan di sesi website ini. Integrasi pembayaran &amp; konfirmasi otomatis siap dihubungkan ke backend saat metode pembayaran dipilih.</p>
+                <p class="cart-done__note">Simpan kode pesanan ini. Admin akan mengonfirmasi ongkir lewat WhatsApp, lalu mengirimkan QRIS pembayaran.</p>
                 <button type="button" class="btn btn--primary" data-cart-done-reset>Selesai</button>
             </div>
 
