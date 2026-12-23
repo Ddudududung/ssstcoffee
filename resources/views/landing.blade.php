@@ -621,7 +621,7 @@
                         {!! $scribble !!}
                     </div>
 
-                    <p class="body-2 gallery-rail__desc">Scroll perlahan untuk membuka tiap layer foto, atau geser langsung.</p>
+                    <p class="body-2 gallery-rail__desc">Geser atau gunakan tombol panah untuk melihat momen lainnya.</p>
 
                     <div class="gallery-controls">
                         <p class="gallery-count" aria-live="polite"><span data-car-current>01</span><span class="sep">/</span><span data-car-total>01</span></p>

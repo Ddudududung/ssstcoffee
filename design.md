@@ -4,7 +4,7 @@
 
 SSST Coffee menggunakan visual yang:
 
-- Gelap, hangat, dan editorial.
+- Gelap, monokrom, bersih, dan editorial.
 - Ringkas, modern, dan mudah dipindai.
 - Nyambung dengan aktivitas harian: setelah makan, berolahraga, atau perjalanan.
 - Memadukan tipografi tegas dengan sentuhan doodle/tulisan tangan.
@@ -12,37 +12,44 @@ SSST Coffee menggunakan visual yang:
 
 Karakter utama:
 
-- `#111110` sebagai dasar gelap.
-- Kontras tinggi antara putih hangat dan abu-abu.
+- `#1d1d1f` sebagai dasar gelap utama.
+- Membatasi palet utama pada **enam warna netral** agar komposisi tetap konsisten dan tidak terlalu ramai.
+- Kontras tinggi antara putih terang (`#f5f5f7`) dan hitam gelap (`#1d1d1f`).
 - Garis tipis untuk pemisah section dan kartu.
 - Sudut membulat yang lembut, tetapi tidak berlebihan.
 - Banyak ruang kosong sehingga konten tetap tenang.
 
-## 2. Palet Warna
+## 2. Palet Warna Utama
+
+> Warna dapat menentukan kuat atau lemahnya asosiasi pada suatu kategori. Warna juga memiliki dampak langsung pada UX serta keputusan pembelian. Karena penggunaan terlalu banyak warna dapat merusak komposisi, palet dibatasi pada **enam warna netral utama**.
+
+| Nama / Token | HEX | CMYK | HSB | RGB | Penggunaan |
+|---|---|---|---|---|---|
+| **Neutral 1 (Black / Ink)** | `#1d1d1f` | `73 67 63 75` | `240 6 12` | `29 29 31` | Latar utama tema gelap, teks utama tema terang, dan elemen kontras tinggi |
+| **Neutral 2 (Dark Surface)** | `#48484A` | `3 3 0 71` | `240 3 29` | `72 72 74` | Surface/kartu pada tema gelap, border kuat di tema gelap |
+| **Neutral 3 (Dark Mid)** | `#737375` | `2 2 0 54` | `240 1 45` | `115 115 117` | Label dan metadata sekunder |
+| **Neutral 4 (Light Mid)** | `#9F9FA1` | `6 1 0 37` | `240 1 63` | `159 159 161` | Teks sekunder/metadata pada tema gelap, latar kontras terang |
+| **Neutral 5 (Light Border / Surface)** | `#CACACC` | `1 1 0 20` | `240 0 80` | `202 202 204` | Pemisah tipis, border, elemen sekunder tema terang |
+| **Neutral 6 (Paper / Light BG)** | `#f5f5f7` | `1 1 0 3` | `240 0 96` | `245 245 247` | Latar utama tema terang, teks utama tema gelap, tombol primer |
+
+### Warna Fungsional & Status
 
 | Nama | Hex | Penggunaan |
 |---|---|---|
-| Black | `#111110` | Latar utama halaman dan section tema gelap (hero, merch, outlet, footer) |
-| Surface gelap | `#1D1B18` | Kartu dan panel pada tema gelap |
-| Paper | `#F4F1EA` | Teks utama tema gelap, latar tombol primer |
-| Light | `#C9C3B8` | Body copy tema gelap |
-| Mid | `#9E978B` | Label dan metadata tema gelap |
-| Light bg | `#F2EFE8` | Latar section tema terang (Menu, Galeri, Cerita) |
-| Light surface | `#FBF9F4` | Kartu dan panel tema terang |
-| Ink | `#1D1A15` | Teks utama tema terang |
-| Ink soft | `#4B453B` | Body copy tema terang |
-| Ink mid | `#6B6458` | Label dan metadata tema terang |
-| Accent gelap | `#E8B27C` | Aksen tema gelap: scribble, link hover, dot aktif |
-| Accent terang | `#8A4E1B` | Aksen tema terang |
 | Ok | `#6FBF8B` / `#2F7D4F` | Status outlet buka (gelap / terang) |
+| GrabFood | `#00B14F` | Tombol / dot delivery GrabFood |
+| GoFood | `#E62129` | Tombol / dot delivery GoFood |
+| ShopeeFood | `#F05123` | Tombol / dot delivery ShopeeFood |
+| Tokopedia | `#03AC0E` | Tombol / dot kanal resmi Tokopedia |
 
-### Aturan Penggunaan Warna
+### Aturan Penggunaan & Kontras Warna
 
+- **Putih diatas gelap** (`#f5f5f7` di atas `#1d1d1f`, `#48484A`, `#737375`): digunakan untuk headline, teks utama, dan elemen penting pada tema gelap.
+- **Hitam diatas terang** (`#1d1d1f` di atas `#9F9FA1`, `#CACACC`, `#f5f5f7`): digunakan untuk headline, teks utama, dan elemen penting pada tema terang.
 - Tema diatur per section lewat class `.theme-dark` / `.theme-light`; semua warna diambil dari token di `public/css/landing.css`.
-- Gunakan `Paper` untuk headline dan teks penting di tema gelap, `Ink` di tema terang.
-- Gunakan `Light` / `Ink soft` untuk paragraph, `Mid` / `Ink mid` untuk label dan metadata.
+- Gunakan `#9F9FA1` / `#737375` untuk label dan metadata agar hierarki tetap jelas tanpa menurunkan keterbacaan.
 - Hijau hanya digunakan untuk status outlet dan dot kanal resmi (Tokopedia, WhatsApp).
-- Link harus terlihat jelas lewat underline, ikon `↗`, atau warna aksen saat hover.
+- Link harus terlihat jelas lewat underline, ikon `↗`, atau perubahan kontras/opacity saat hover.
 - Hindari gradient dekoratif, glow, dan bayangan tebal; gradient hanya untuk overlay gelap di atas foto (slide galeri & kartu outlet).
 
 ## 3. Tipografi
