@@ -1,7 +1,6 @@
 /**
  * Merch cart & in-website checkout drawer (no Tokopedia redirect).
- * Stores cart in localStorage and runs client-side validation + confirmation state.
- * Wire `submitOrder()` to a Laravel endpoint when payment gateway integration is ready.
+ * Stores cart in localStorage and posts checkout to `POST /pesanan` (OrderController@store).
  */
 import { gsap, isReduced, setScrollPaused } from './core';
 
@@ -37,9 +36,30 @@ function saveCart(items) {
     }
 }
 
-function submitOrder(payload) {
-    const code = `SSST-${Math.floor(1000 + Math.random() * 9000)}`;
-    return { ok: true, code, ...payload };
+async function submitOrder(payload) {
+    const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    let response;
+    try {
+        response = await fetch('/pesanan', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': token,
+            },
+            body: JSON.stringify(payload),
+        });
+    } catch {
+        throw new Error('Tidak bisa terhubung ke server. Coba lagi.');
+    }
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        const firstError = data.errors ? Object.values(data.errors)[0]?.[0] : null;
+        throw new Error(firstError || data.message || 'Pesanan gagal dibuat. Coba lagi.');
+    }
+
+    return data;
 }
 
 export function initCart() {
@@ -303,7 +323,7 @@ export function initCart() {
         errorEl.hidden = false;
     };
 
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
         if (!form) return;
         const name = String(form.elements.namedItem('name')?.value || '').trim();
         const phone = String(form.elements.namedItem('phone')?.value || '').trim();
@@ -328,12 +348,21 @@ export function initCart() {
             return;
         }
 
-        const result = submitOrder({
-            customer: { name, phone, method, outlet, address, note },
-            items: cart,
-            subtotal: totalPrice(),
-        });
+        if (submitBtn) submitBtn.disabled = true;
+        let result;
+        try {
+            result = await submitOrder({
+                customer: { name, phone, method, outlet, address, note },
+                items: cart,
+            });
+        } catch (err) {
+            showError(err.message || 'Pesanan gagal dibuat. Coba lagi.');
+            if (submitBtn) submitBtn.disabled = false;
+            return;
+        }
+        if (submitBtn) submitBtn.disabled = false;
 
+        if (errorEl) errorEl.hidden = true;
         if (orderCodeEl) orderCodeEl.textContent = result.code;
         if (orderSummaryEl) {
             const lines = cart.map((item) => `<div>${escapeHtml(item.name)} × ${item.qty} — <strong>${formatIDR(item.price * item.qty)}</strong></div>`).join('');

@@ -29,5 +29,9 @@ class Outlet extends Model
         'latitude'   => 'float',
         'longitude'  => 'float',
     ];
-}
 
+    public function photoUrl(): ?string
+    {
+        return \App\Support\ImageStore::url('outlets', \Illuminate\Support\Str::slug($this->name));
+    }
+}

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AnalyticsEvent;
 use App\Models\Category;
 use App\Models\Hotspot;
 use App\Models\Outlet;
@@ -22,6 +23,11 @@ class LandingController extends Controller
         }])->orderBy('sort_order', 'asc')->get();
 
         $products = Product::where('is_active', true)->get();
+
+        AnalyticsEvent::recordVisit(request());
+        foreach ($products as $product) {
+            AnalyticsEvent::track('merch_view', ['product_id' => $product->id]);
+        }
 
         $outlets = Outlet::orderBy('sort_order', 'asc')->get();
 
@@ -60,10 +66,13 @@ class LandingController extends Controller
                 }
 
                 return [
+                    'id' => $item->id,
                     'cat' => $cat->slug,
                     'name' => $item->name,
                     'description' => $item->description ?? '',
                     'img' => $img,
+                    'tokopedia_url' => $item->tokopedia_url,
+                    'shopee_url' => $item->shopee_url,
                 ];
             });
         })->values();
