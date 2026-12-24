@@ -12,7 +12,7 @@
         <div class="page-head__main">
             <p class="eyebrow">Merch</p>
             <h1>{{ $isEdit ? 'Ubah merch.' : 'Tambah merch.' }}</h1>
-            <p class="page-head__sub">Kosongkan periode PO jika produk selalu bisa dipesan.</p>
+            <p class="page-head__sub">Atur nama, harga, deskripsi, dan foto merch.</p>
         </div>
         <div class="page-head__aside">
             <a class="btn btn--ghost btn--sm" href="{{ route('admin.products.index') }}">Kembali</a>
@@ -37,17 +37,6 @@
                     <div class="field field--full">
                         <label for="description">Deskripsi</label>
                         <textarea id="description" name="description" maxlength="1000">{{ old('description', $item->description) }}</textarea>
-                    </div>
-
-                    <div class="field">
-                        <label for="po_starts_at">Mulai pre-order</label>
-                        <input id="po_starts_at" name="po_starts_at" type="datetime-local" value="{{ old('po_starts_at', $item->po_starts_at?->format('Y-m-d\TH:i')) }}">
-                        <small>Opsional. Kosongkan jika PO sudah dibuka.</small>
-                    </div>
-                    <div class="field">
-                        <label for="po_ends_at">Akhir pre-order</label>
-                        <input id="po_ends_at" name="po_ends_at" type="datetime-local" value="{{ old('po_ends_at', $item->po_ends_at?->format('Y-m-d\TH:i')) }}">
-                        <small>Opsional. Kosongkan jika tanpa batas akhir.</small>
                     </div>
 
                     <div class="field">

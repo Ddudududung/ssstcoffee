@@ -3,12 +3,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SSST Coffee — Coffee Companion / Lifestyle Compliment</title>
+    <title>SSST Coffee - Coffee Companion / Lifestyle Compliment</title>
     <meta name="description" content="Titik singgah buat ngopi. Menemani momen di sela aktivitas harian di Bandung. Nikmati menu kopi familiar dan merchandise resmi SSST via Tokopedia.">
     
     <!-- Open Graph / SEO -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="SSST Coffee — Titik singgah, bukan destinasi.">
+    <meta property="og:title" content="SSST Coffee - Titik singgah, bukan destinasi.">
     <meta property="og:description" content="Portal brand resmi SSST Coffee. Menu ringkas, outlet Bandung, dan merch Tokopedia.">
     <meta property="og:image" content="{{ asset('images/og-ssst.png') }}">
 

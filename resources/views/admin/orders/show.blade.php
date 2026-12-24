@@ -34,15 +34,8 @@
                         <dd>{{ $order->customer_name }}</dd>
                         <dt>WhatsApp</dt>
                         <dd><a class="link link--accent" href="https://wa.me/{{ $waNumber }}" target="_blank" rel="noopener">{{ $order->phone }} ↗</a></dd>
-                        <dt>Metode</dt>
-                        <dd>{{ $order->method === 'delivery' ? 'Kirim ke alamat' : 'Ambil di outlet' }}</dd>
-                        @if ($order->method === 'delivery')
-                            <dt>Alamat</dt>
-                            <dd>{{ $order->address }}</dd>
-                        @else
-                            <dt>Outlet</dt>
-                            <dd>{{ $order->outlet_name ?: '—' }}</dd>
-                        @endif
+                        <dt>Alamat</dt>
+                        <dd>{{ $order->address ?: '—' }}</dd>
                         @if ($order->note)
                             <dt>Catatan</dt>
                             <dd>{{ $order->note }}</dd>

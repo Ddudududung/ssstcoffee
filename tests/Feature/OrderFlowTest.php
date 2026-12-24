@@ -29,7 +29,6 @@ class OrderFlowTest extends TestCase
             'customer' => [
                 'name' => 'Raka Pratama',
                 'phone' => '081234567890',
-                'method' => 'delivery',
                 'address' => 'Jl. Uji No. 1, Bandung 40123',
                 'note' => 'Warna hitam',
             ],
@@ -107,23 +106,23 @@ class OrderFlowTest extends TestCase
             ->assertSee('Tumbler Uji');
     }
 
-    public function test_order_rejected_when_po_closed_or_product_inactive(): void
+    public function test_order_rejected_when_product_inactive(): void
     {
-        $future = $this->product([
-            'name' => 'Belum PO',
-            'slug' => 'belum-po',
-            'po_starts_at' => now()->addDay(),
-        ]);
-        $expired = $this->product([
-            'name' => 'PO Lewat',
-            'slug' => 'po-lewat',
-            'po_ends_at' => now()->subMinute(),
-        ]);
         $inactive = $this->product(['name' => 'Nonaktif', 'slug' => 'nonaktif', 'is_active' => false]);
 
-        foreach ([$future, $expired, $inactive] as $product) {
-            $this->postJson('/pesanan', $this->payload($product))->assertStatus(422);
-        }
+        $this->postJson('/pesanan', $this->payload($inactive))->assertStatus(422);
+
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_order_requires_delivery_address(): void
+    {
+        $payload = $this->payload($this->product());
+        unset($payload['customer']['address']);
+
+        $this->postJson('/pesanan', $payload)
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('customer.address');
 
         $this->assertDatabaseCount('orders', 0);
     }

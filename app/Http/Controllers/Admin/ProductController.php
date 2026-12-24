@@ -71,13 +71,8 @@ class ProductController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:1000'],
             'price' => ['required', 'integer', 'min:0', 'max:999999999'],
-            'po_starts_at' => ['nullable', 'date'],
-            'po_ends_at' => ['nullable', 'date'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ];
-        if ($request->filled('po_starts_at')) {
-            $rules['po_ends_at'][] = 'after_or_equal:po_starts_at';
-        }
 
         $data = $request->validate($rules);
         unset($data['image']);

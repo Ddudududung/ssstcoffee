@@ -28,7 +28,8 @@ class ImageStore
             mkdir($dir, 0755, true);
         }
 
-        $source = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
+        $content = @file_get_contents($file->getPathname());
+        $source = $content !== false ? @imagecreatefromstring($content) : false;
 
         if (! $source) {
             $ext = strtolower($file->extension() ?: 'jpg');

@@ -11,16 +11,14 @@ use Illuminate\Validation\ValidationException;
 class OrderController extends Controller
 {
     /**
-     * Create a merch pre-order from the landing checkout.
+     * Create a merch order from the landing checkout.
      */
     public function store(Request $request)
     {
         $data = $request->validate([
             'customer.name' => ['required', 'string', 'min:2', 'max:120'],
             'customer.phone' => ['required', 'string', 'regex:/^[0-9+\-\s()]{9,25}$/'],
-            'customer.method' => ['required', 'in:pickup,delivery'],
-            'customer.outlet' => ['nullable', 'string', 'max:120'],
-            'customer.address' => ['nullable', 'string', 'max:500', 'required_if:customer.method,delivery'],
+            'customer.address' => ['required', 'string', 'max:500'],
             'customer.note' => ['nullable', 'string', 'max:500'],
             'items' => ['required', 'array', 'min:1', 'max:30'],
             'items.*.id' => ['required', 'integer'],
@@ -36,10 +34,6 @@ class OrderController extends Controller
 
             if (! $product || ! $product->is_active) {
                 throw ValidationException::withMessages(['items' => 'Ada produk yang sudah tidak tersedia.']);
-            }
-
-            if (! $product->isPoOpen()) {
-                throw ValidationException::withMessages(['items' => "Pre-order {$product->name} sedang ditutup."]);
             }
 
             $qty = (int) $row['qty'];
@@ -64,9 +58,8 @@ class OrderController extends Controller
                 'code' => $code,
                 'customer_name' => $customer['name'],
                 'phone' => $customer['phone'],
-                'method' => $customer['method'],
-                'outlet_name' => $customer['outlet'] ?? null,
-                'address' => $customer['address'] ?? null,
+                'method' => 'delivery',
+                'address' => $customer['address'],
                 'note' => $customer['note'] ?? null,
                 'subtotal' => $subtotal,
                 'status' => 'menunggu_ongkir',
