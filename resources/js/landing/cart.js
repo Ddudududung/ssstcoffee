@@ -88,8 +88,6 @@ export function initCart() {
 
     const form = drawer.querySelector('[data-checkout-form]');
     const summaryMini = drawer.querySelector('[data-checkout-summary]');
-    const fieldOutlet = drawer.querySelector('[data-field-outlet]');
-    const fieldAddress = drawer.querySelector('[data-field-address]');
     const errorEl = drawer.querySelector('[data-checkout-error]');
     const orderCodeEl = drawer.querySelector('[data-order-code]');
     const orderSummaryEl = drawer.querySelector('[data-order-summary]');
@@ -309,14 +307,6 @@ export function initCart() {
 
     backBtn?.addEventListener('click', () => setStep('cart'));
 
-    form?.querySelectorAll('input[name="method"]').forEach((radio) => {
-        radio.addEventListener('change', () => {
-            const isDelivery = form.querySelector('input[name="method"]:checked')?.value === 'delivery';
-            if (fieldOutlet) fieldOutlet.hidden = isDelivery;
-            if (fieldAddress) fieldAddress.hidden = !isDelivery;
-        });
-    });
-
     const showError = (msg) => {
         if (!errorEl) return;
         errorEl.textContent = msg;
@@ -327,8 +317,6 @@ export function initCart() {
         if (!form) return;
         const name = String(form.elements.namedItem('name')?.value || '').trim();
         const phone = String(form.elements.namedItem('phone')?.value || '').trim();
-        const method = form.querySelector('input[name="method"]:checked')?.value || 'pickup';
-        const outlet = String(form.elements.namedItem('outlet')?.value || '').trim();
         const address = String(form.elements.namedItem('address')?.value || '').trim();
         const note = String(form.elements.namedItem('note')?.value || '').trim();
 
@@ -342,7 +330,7 @@ export function initCart() {
             form.elements.namedItem('phone')?.focus();
             return;
         }
-        if (method === 'delivery' && address.length < 10) {
+        if (address.length < 10) {
             showError('Isi alamat pengiriman secara lengkap.');
             form.elements.namedItem('address')?.focus();
             return;
@@ -352,7 +340,7 @@ export function initCart() {
         let result;
         try {
             result = await submitOrder({
-                customer: { name, phone, method, outlet, address, note },
+                customer: { name, phone, address, note },
                 items: cart,
             });
         } catch (err) {
@@ -366,12 +354,9 @@ export function initCart() {
         if (orderCodeEl) orderCodeEl.textContent = result.code;
         if (orderSummaryEl) {
             const lines = cart.map((item) => `<div>${escapeHtml(item.name)} × ${item.qty} — <strong>${formatIDR(item.price * item.qty)}</strong></div>`).join('');
-            const destination = method === 'delivery'
-                ? `Kirim ke: ${escapeHtml(address)}`
-                : `Ambil di: ${escapeHtml(outlet)}`;
             orderSummaryEl.innerHTML = `
                 <div><strong>${escapeHtml(name)}</strong> · ${escapeHtml(phone)}</div>
-                <div>${destination}</div>
+                <div>Kirim ke: ${escapeHtml(address)}</div>
                 ${note ? `<div>Catatan: ${escapeHtml(note)}</div>` : ''}
                 <hr style="border:0;border-top:1px solid rgba(244,241,234,0.12);margin:10px 0;">
                 ${lines}
@@ -382,8 +367,6 @@ export function initCart() {
         cart = [];
         saveCart(cart);
         form.reset();
-        if (fieldOutlet) fieldOutlet.hidden = false;
-        if (fieldAddress) fieldAddress.hidden = true;
         render();
         setStep('done');
     };

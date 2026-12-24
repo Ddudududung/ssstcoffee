@@ -7,7 +7,7 @@
         <div class="page-head__main">
             <p class="eyebrow">Katalog</p>
             <h1>Merch.</h1>
-            <p class="page-head__sub">Atur produk, harga, foto, dan periode pre-order. Produk tersembunyi tidak muncul di website.</p>
+            <p class="page-head__sub">Atur produk, harga, dan foto. Produk tersembunyi tidak muncul di website.</p>
         </div>
         <div class="page-head__aside">
             <a class="btn btn--primary" href="{{ route('admin.products.create') }}">Tambah merch</a>
@@ -29,10 +29,9 @@
                         <div class="row__title">
                             {{ $item->name }}
                             <span class="badge">{{ $item->is_active ? 'Tampil' : 'Disembunyikan' }}</span>
-                            <span class="badge {{ $item->isPoOpen() ? 'badge--dibayar' : 'badge--kedaluwarsa' }}">{{ $item->isPoOpen() ? 'PO buka' : 'PO tutup' }}</span>
                         </div>
                         <div class="row__meta">
-                            {{ $item->formatted_price }} · {{ $item->poPeriodLabel() ?? 'PO selalu dibuka' }}
+                            {{ $item->formatted_price }}
                         </div>
                     </div>
                     <div class="row__actions">
@@ -47,7 +46,7 @@
             @empty
                 <div class="empty">
                     <p class="empty__title">Belum ada merch.</p>
-                    <p>Tambahkan produk pertama untuk mulai membuka pre-order.</p>
+                    <p>Tambahkan produk pertama untuk menampilkannya di website.</p>
                     <a class="btn btn--primary btn--sm" href="{{ route('admin.products.create') }}">Tambah merch</a>
                 </div>
             @endforelse

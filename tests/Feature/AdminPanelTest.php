@@ -99,14 +99,11 @@ class AdminPanelTest extends TestCase
             'name' => 'Tumbler Tes',
             'description' => 'Tumbler uji.',
             'price' => 99000,
-            'po_starts_at' => now()->subDay()->format('Y-m-d\TH:i'),
-            'po_ends_at' => now()->addWeek()->format('Y-m-d\TH:i'),
             'is_active' => '1',
         ])->assertRedirect(route('admin.products.index'));
 
         $product = Product::where('name', 'Tumbler Tes')->firstOrFail();
         $this->assertSame('tumbler-tes', $product->slug);
-        $this->assertTrue($product->isPoOpen());
 
         $this->actingAs($admin)->put(route('admin.products.update', $product), [
             'name' => 'Tumbler Tes Ubah',

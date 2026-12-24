@@ -16,7 +16,7 @@
     ];
     $icon = fn (string $name) => '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . ($iconPaths[$name] ?? '') . '</svg>';
     $scribble = '<svg class="scribble" viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M2 8.5C22 2.5 40 10.5 62 5.5S96 3.5 118 7.5"/></svg>';
-    $navItems = ['Home' => '#hero', 'Menu' => '#menu', 'Merch' => '#merch', 'Galeri' => '#gallery', 'Cerita' => '#cerita', 'Lokasi' => '#outlet', 'About' => '#about'];
+    $navItems = ['Home' => '#hero', 'Menu' => '#menu', 'Merch' => '#merch', 'Galeri' => '#gallery', 'Cerita' => '#cerita', 'Lokasi' => '#outlet'];
     $art = fn (string $key) => isset($sectionBgs[$key]) ? "--art:url('{$sectionBgs[$key]}')" : '';
     $heroLine = function (string $name) {
         $path = public_path("images/hero/line/{$name}.png");
@@ -33,11 +33,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>SSST Coffee — Titik singgah, bukan destinasi</title>
+    <title>SSST Coffee</title>
     <meta name="description" content="SSST Coffee, coffee companion di Bandung. Titik singgah buat ngopi setelah makan, setelah lari, atau sebelum pulang.">
     <meta name="theme-color" content="#111110">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="SSST Coffee — Coffee Companion / Lifestyle Compliment">
+    <meta property="og:title" content="SSST Coffee - Coffee Companion / Lifestyle Compliment">
     <meta property="og:description" content="Titik singgah buat ngopi di sela aktivitas harian. Menu ringkas, empat kedai di Bandung, dan merch resmi langsung di website.">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -50,7 +50,7 @@
     {{-- ═══════════ NAVIGATION ═══════════ --}}
     <header id="site-nav" class="site-nav" data-nav>
         <div class="nav-inner wrap">
-            <a href="#hero" class="nav-logo" aria-label="SSST Coffee — ke atas">
+            <a href="#hero" class="nav-logo" aria-label="SSST Coffee - ke atas">
                 <img src="{{ $logoUrl }}" alt="SSST Coffee" width="110" height="38">
             </a>
 
@@ -573,15 +573,10 @@
                                 <div class="merch-card__body">
                                     @php
                                         $prodDesc = \Illuminate\Support\Str::of($prod->description ?? '')->squish();
-                                        $poOpen = $prod->isPoOpen();
-                                        $poLabel = $prod->poPeriodLabel();
                                     @endphp
                                     <h3 class="merch-card__name">{{ $prod->name }}</h3>
                                     @if ($prodDesc->isNotEmpty())
                                         <p class="merch-card__desc">{{ $prodDesc }}</p>
-                                    @endif
-                                    @if ($poLabel)
-                                        <p class="merch-card__po">{{ $poLabel }}{{ $poOpen ? '' : ' · ditutup' }}</p>
                                     @endif
                                     <div class="merch-card__foot">
                                         <span class="price">{{ $prod->formatted_price }}</span>
@@ -592,9 +587,8 @@
                                                 data-product-name="{{ $prod->name }}"
                                                 data-product-price="{{ $prod->price }}"
                                                 data-product-img="{{ $merchImg ?? '' }}"
-                                                @disabled(! $poOpen)
                                                 aria-label="Tambah {{ $prod->name }} ke keranjang">
-                                            {{ $poOpen ? 'Tambah' : 'PO ditutup' }}
+                                            Tambah
                                         </button>
                                     </div>
                                 </div>
@@ -797,7 +791,7 @@
         <div class="wrap footer__inner">
             <div class="footer-grid">
                 <div class="footer__brand">
-                    <a href="#hero" class="nav-logo" aria-label="SSST Coffee — ke atas">
+                    <a href="#hero" class="nav-logo" aria-label="SSST Coffee - ke atas">
                         <img src="{{ $logoUrl }}" alt="SSST Coffee" width="138" height="48">
                     </a>
                     <p class="footer__pitch">Coffee Companion / Lifestyle Compliment.<br>Titik singgah buat ngopi di sela aktivitas harian.</p>
@@ -890,32 +884,9 @@
                     <input id="co-phone" name="phone" type="tel" placeholder="08xxxxxxxxxx" autocomplete="tel" required>
                 </div>
 
-                <fieldset class="field">
-                    <legend>Metode pengambilan</legend>
-                    <div class="radio-pair">
-                        <label class="radio-pill">
-                            <input type="radio" name="method" value="pickup" checked>
-                            <span>Ambil di outlet</span>
-                        </label>
-                        <label class="radio-pill">
-                            <input type="radio" name="method" value="delivery">
-                            <span>Kirim ke alamat</span>
-                        </label>
-                    </div>
-                </fieldset>
-
-                <div class="field" data-field-outlet>
-                    <label for="co-outlet">Pilih outlet</label>
-                    <select id="co-outlet" name="outlet">
-                        @foreach ($outlets as $outlet)
-                            <option value="{{ $outlet->name }}">{{ $outlet->name }} — {{ $outlet->city }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="field" data-field-address hidden>
+                <div class="field">
                     <label for="co-address">Alamat pengiriman</label>
-                    <textarea id="co-address" name="address" rows="3" placeholder="Jalan, nomor, kecamatan, kota, kode pos"></textarea>
+                    <textarea id="co-address" name="address" rows="3" placeholder="Jalan, nomor, kecamatan, kota, kode pos" required></textarea>
                 </div>
 
                 <div class="field">

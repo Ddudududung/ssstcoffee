@@ -110,7 +110,7 @@ class LandingController extends Controller
             ['key' => 'shopeefood', 'label' => 'ShopeeFood', 'color' => '#F05123'],
         ])->filter(fn ($p) => $outlets->contains(fn ($o) => ! empty($o->{$p['key'] . '_url'})))->values();
 
-        $hoursDisplay = str_replace(' - ', ' — ', $outlets->first()->opening_hours ?? '07.00 - 22.00');
+        $hoursDisplay = $outlets->first()->opening_hours ?? '07.00 - 22.00';
 
         return view('landing', compact(
             'hotspots',
