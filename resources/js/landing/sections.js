@@ -418,10 +418,8 @@ export function initOutlets() {
     update();
     window.setInterval(update, 60000);
 
-    /* Nearest OPEN outlet: geolocation on-demand, plus an area picker for browsers
-       like Brave that block location by default. */
+    /* Nearest OPEN outlet: on-demand so we never prompt for location on page load. */
     const trigger = document.querySelector('[data-nearest-trigger]');
-    const areaSelect = document.querySelector('[data-nearest-area]');
     const note = document.querySelector('[data-nearest-note]');
     if (!trigger) return;
 
@@ -457,43 +455,10 @@ export function initOutlets() {
         trigger.disabled = false;
         if (label) label.textContent = defaultLabel;
     };
-    const pickNearest = (latitude, longitude, origin) => {
-        const states = update();
-        let nearest = null;
-        let nearestKm = Infinity;
-
-        cards.forEach((card) => {
-            const lat = Number(card.dataset.lat);
-            const lng = Number(card.dataset.lng);
-            if (!Number.isFinite(lat) || !Number.isFinite(lng) || !states.get(card)) return;
-            const km = distanceKm(latitude, longitude, lat, lng);
-            if (km < nearestKm) {
-                nearestKm = km;
-                nearest = card;
-            }
-        });
-
-        clearNearest();
-        if (!nearest) {
-            showNote('Semua outlet sedang tutup. Coba lagi nanti ya.');
-            return;
-        }
-
-        const distance = formatKm(nearestKm);
-        nearest.classList.add('is-nearest');
-        const badge = nearest.querySelector('[data-outlet-nearest]');
-        if (badge) {
-            badge.textContent = `Terdekat · ${distance}`;
-            badge.hidden = false;
-        }
-        nearest.parentElement?.prepend(nearest);
-        showNote(`${nearest.dataset.name} adalah outlet buka terdekat dari ${origin} (± ${distance}).`);
-    };
-    const blockedMessage = 'Lokasi diblokir browser (mis. Brave). Izinkan lewat ikon gembok → Location → Allow, atau pilih area kamu di dropdown.';
 
     trigger.addEventListener('click', () => {
         if (!navigator.geolocation) {
-            showNote(blockedMessage);
+            showNote('Lokasi tidak tersedia di browser ini. Pilih outlet bertanda "Buka sekarang" ya.');
             return;
         }
 
@@ -502,22 +467,43 @@ export function initOutlets() {
 
         navigator.geolocation.getCurrentPosition((position) => {
             finish();
+            const states = update();
             const { latitude, longitude } = position.coords;
-            pickNearest(latitude, longitude, 'lokasimu');
+            let nearest = null;
+            let nearestKm = Infinity;
+
+            cards.forEach((card) => {
+                const lat = Number(card.dataset.lat);
+                const lng = Number(card.dataset.lng);
+                if (!Number.isFinite(lat) || !Number.isFinite(lng) || !states.get(card)) return;
+                const km = distanceKm(latitude, longitude, lat, lng);
+                if (km < nearestKm) {
+                    nearestKm = km;
+                    nearest = card;
+                }
+            });
+
+            clearNearest();
+            if (!nearest) {
+                showNote('Semua outlet sedang tutup. Coba lagi nanti ya.');
+                return;
+            }
+
+            const distance = formatKm(nearestKm);
+            nearest.classList.add('is-nearest');
+            const badge = nearest.querySelector('[data-outlet-nearest]');
+            if (badge) {
+                badge.textContent = `Terdekat · ${distance}`;
+                badge.hidden = false;
+            }
+            nearest.parentElement?.prepend(nearest);
+            showNote(`${nearest.dataset.name} adalah outlet buka terdekat dari lokasimu (± ${distance}).`);
         }, (error) => {
             finish();
             clearNearest();
             showNote(error.code === 1
-                ? blockedMessage
-                : 'Lokasi belum terdeteksi. Coba lagi atau pilih area kamu di dropdown.');
+                ? 'Lokasi diblokir browser (mis. Brave). Izinkan lewat ikon gembok → Location → Allow, atau pilih outlet bertanda "Buka sekarang".'
+                : 'Lokasi belum terdeteksi. Coba lagi atau pilih outlet bertanda "Buka sekarang".');
         }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
-    });
-
-    areaSelect?.addEventListener('change', () => {
-        const option = areaSelect.selectedOptions[0];
-        const lat = Number(option?.dataset.lat);
-        const lng = Number(option?.dataset.lng);
-        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-        pickNearest(lat, lng, `area ${option.dataset.label}`);
     });
 }

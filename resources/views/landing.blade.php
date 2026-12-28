@@ -750,19 +750,6 @@
                             <button type="button" class="chip" data-nearest-trigger>
                                 {!! $icon('pin') !!}<span>Cari outlet terdekat</span>
                             </button>
-                            <label class="chip nearest-area">
-                                <select data-nearest-area aria-label="Atau pilih area kamu">
-                                    <option value="">Atau pilih area kamu…</option>
-                                    <option value="dago" data-lat="-6.8850" data-lng="107.6180" data-label="Dago / Cihapit">Dago / Cihapit</option>
-                                    <option value="braga" data-lat="-6.9175" data-lng="107.6191" data-label="Braga / Alun-Alun">Braga / Alun-Alun</option>
-                                    <option value="cibeunying" data-lat="-6.9030" data-lng="107.6280" data-label="Cibeunying">Cibeunying</option>
-                                    <option value="buah-batu" data-lat="-6.9500" data-lng="107.6340" data-label="Buah Batu / Turangga">Buah Batu / Turangga</option>
-                                    <option value="margahayu" data-lat="-6.9500" data-lng="107.6620" data-label="Margahayu / Kopo">Margahayu / Kopo</option>
-                                    <option value="pajajaran" data-lat="-6.9020" data-lng="107.5980" data-label="Pajajaran / Pasir Kaliki">Pajajaran / Pasir Kaliki</option>
-                                    <option value="cikutra" data-lat="-6.9050" data-lng="107.6630" data-label="Cikutra / Cipadung">Cikutra / Cipadung</option>
-                                    <option value="cimahi" data-lat="-6.8724" data-lng="107.5420" data-label="Cimahi / Barat Bandung">Cimahi / Barat Bandung</option>
-                                </select>
-                            </label>
                             <a class="chip" href="https://instagram.com/ssstcoffee" target="_blank" rel="noopener">@ssstcoffee {!! $icon('arrow-up-right') !!}</a>
                             <a class="chip" href="https://wa.me/6287156178190" target="_blank" rel="noopener">(62) 8715 6178 190 {!! $icon('arrow-up-right') !!}</a>
                         </div>

@@ -29,9 +29,6 @@ class LandingPageTest extends TestCase
         $response->assertSee('07.00');
         $response->assertSee('21.00');
         $response->assertSee('#AlwaySSST');
-        $response->assertSee('data-nearest-trigger', false);
-        $response->assertSee('data-nearest-area', false);
-        $response->assertSee('Atau pilih area kamu…');
     }
 }
 

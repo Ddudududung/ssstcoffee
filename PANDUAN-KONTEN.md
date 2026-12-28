@@ -111,15 +111,12 @@ Cara kerja link delivery:
   otomatis dengan zona waktu Bandung (Asia/Jakarta).
 - Tombol **Cari outlet terdekat** di section Lokasi meminta izin lokasi browser *saat diklik*
   (tidak otomatis saat halaman dibuka), lalu menyorot & memindahkan outlet **buka terdekat**
-  ke urutan pertama beserta perkiraan jaraknya. Perhitungan jarak memakai kolom
-  `latitude`/`longitude` (bisa diisi/ubah lewat admin → Outlet → Ubah).
-- Karena browser seperti **Brave** memblokir lokasi secara default, tersedia juga dropdown
-  **"Atau pilih area kamu…"** (Dago, Braga, Buah Batu, dll.) yang langsung menghitung outlet
-  buka terdekat **tanpa izin lokasi**. Kalau izin lokasi ditolak, pengunjung tetap bisa memakai
-  dropdown ini atau memilih outlet bertanda "Buka sekarang".
-- Untuk mengaktifkan izin lokasi di Brave: klik ikon gembok/Shields di sebelah alamat website →
-  **Location → Allow** (atau buka `brave://settings/content/location`). Pastikan website dibuka
-  lewat `localhost` atau **HTTPS**; alamat `http://...` selain localhost ditolak Brave.
+  ke urutan pertama beserta perkiraan jaraknya. Kalau izin ditolak/tidak tersedia, cukup pilih
+  outlet bertanda "Buka sekarang". Perhitungan jarak memakai kolom `latitude`/`longitude`
+  (bisa diisi/ubah lewat admin → Outlet → Ubah).
+- **Brave** memblokir lokasi secara default: izinkan lewat ikon gembok/Shields →
+  **Location → Allow** (atau `brave://settings/content/location`). Website harus dibuka lewat
+  `localhost` atau **HTTPS** agar fitur lokasi bisa dipakai.
 
 ### Link Tokopedia per produk merch (checkout website sedang dimatikan)
 Untuk publish pertama, **checkout di website dimatikan** (`SSST_CHECKOUT_ENABLED=false`).
