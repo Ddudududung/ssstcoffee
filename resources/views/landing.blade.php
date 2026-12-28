@@ -535,12 +535,16 @@
                         {!! $scribble !!}
                     </div>
                     <div class="section-head__aside">
-                        <p class="body-2">Pesan langsung di website ini. Pilih produk favoritmu lalu lanjut ke checkout.</p>
-                        <button type="button" class="btn btn--ghost btn--sm merch-cart-trigger" data-cart-open aria-controls="merch-cart-drawer">
-                            {!! $icon('bag') !!}
-                            <span>Keranjang</span>
-                            <span class="cart-badge" data-cart-count>0</span>
-                        </button>
+                        @if ($checkoutEnabled)
+                            <p class="body-2">Pesan langsung di website ini. Pilih produk favoritmu lalu lanjut ke checkout.</p>
+                            <button type="button" class="btn btn--ghost btn--sm merch-cart-trigger" data-cart-open aria-controls="merch-cart-drawer">
+                                {!! $icon('bag') !!}
+                                <span>Keranjang</span>
+                                <span class="cart-badge" data-cart-count>0</span>
+                            </button>
+                        @else
+                            <p class="body-2">Pilih merch favoritmu, lalu beli langsung di Tokopedia.</p>
+                        @endif
                     </div>
                 </div>
 
@@ -580,16 +584,25 @@
                                     @endif
                                     <div class="merch-card__foot">
                                         <span class="price">{{ $prod->formatted_price }}</span>
-                                        <button type="button"
-                                                class="btn btn--primary btn--sm merch-add-btn"
-                                                data-add-to-cart
-                                                data-product-id="{{ $prod->id }}"
-                                                data-product-name="{{ $prod->name }}"
-                                                data-product-price="{{ $prod->price }}"
-                                                data-product-img="{{ $merchImg ?? '' }}"
-                                                aria-label="Tambah {{ $prod->name }} ke keranjang">
-                                            Tambah
-                                        </button>
+                                        @if ($prod->ecomUrl())
+                                            <a href="{{ route('merch.click', $prod) }}"
+                                               target="_blank" rel="noopener noreferrer"
+                                               class="btn btn--primary btn--sm merch-add-btn"
+                                               aria-label="Beli {{ $prod->name }} di Tokopedia">
+                                                Beli di Tokopedia <span aria-hidden="true">↗</span>
+                                            </a>
+                                        @elseif ($checkoutEnabled)
+                                            <button type="button"
+                                                    class="btn btn--primary btn--sm merch-add-btn"
+                                                    data-add-to-cart
+                                                    data-product-id="{{ $prod->id }}"
+                                                    data-product-name="{{ $prod->name }}"
+                                                    data-product-price="{{ $prod->price }}"
+                                                    data-product-img="{{ $merchImg ?? '' }}"
+                                                    aria-label="Tambah {{ $prod->name }} ke keranjang">
+                                                Tambah
+                                            </button>
+                                        @endif
                                     </div>
                                 </div>
                             </article>
@@ -839,6 +852,7 @@
         </div>
     </div>
 
+    @if ($checkoutEnabled)
     {{-- Floating Cart Pill (muncul saat ada item di keranjang) --}}
     <button type="button" class="cart-fab" data-cart-fab data-cart-open aria-controls="merch-cart-drawer" hidden>
         {!! $icon('bag') !!}
@@ -924,5 +938,6 @@
     </div>
 
     <div class="cart-toast" data-cart-toast role="status" aria-live="polite" hidden></div>
+    @endif
 </body>
 </html>

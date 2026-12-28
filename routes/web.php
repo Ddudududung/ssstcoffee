@@ -24,6 +24,7 @@ Route::get('/', [LandingController::class, 'index'])->name('home');
 // Public checkout + tracking
 Route::post('/pesanan', [OrderController::class, 'store'])->name('orders.store');
 Route::get('/menu/{menuItem}/klik/{channel}', [TrackingController::class, 'menuClick'])->name('menu.click');
+Route::get('/merch/{product}/klik', [TrackingController::class, 'merchClick'])->name('merch.click');
 Route::post('/webhook/payment', [PaymentWebhookController::class, 'handle'])->name('webhook.payment');
 
 // Admin auth

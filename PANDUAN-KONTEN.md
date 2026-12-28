@@ -106,9 +106,15 @@ Cara kerja link delivery:
 - Jam buka outlet diambil dari kolom `opening_hours`; status "Buka sekarang / Tutup" dihitung
   otomatis dengan zona waktu Bandung (Asia/Jakarta).
 
-### Link Tokopedia per produk merch
-Isi kolom `tokopedia_url` di tabel `products` (lewat panel admin / database).
-Kalau kolom itu kosong, tombol Tokopedia memakai `https://www.tokopedia.com`.
+### Link Tokopedia per produk merch (checkout website sedang dimatikan)
+Untuk publish pertama, **checkout di website dimatikan** (`SSST_CHECKOUT_ENABLED=false`).
+Tombol pada tiap kartu merch langsung mengarah ke link Tokopedia di kolom
+`tokopedia_url` (tabel `products`), bisa diisi/ubah lewat panel admin → Merch → Ubah.
+Kalau kolom itu kosong, tombol beli **tidak ditampilkan** (tidak ada fallback ke
+halaman Tokopedia umum).
+
+Nanti kalau fitur checkout/payment gateway sudah siap dan ingin dipakai lagi:
+set `SSST_CHECKOUT_ENABLED=true` di `.env`, lalu jalankan `php artisan config:clear`.
 
 ### Google Maps outlet
 Isi kolom `maps_url` di tabel `outlets` (format bebas, link share Google Maps).

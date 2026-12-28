@@ -31,7 +31,7 @@
                             <span class="badge">{{ $item->is_active ? 'Tampil' : 'Disembunyikan' }}</span>
                         </div>
                         <div class="row__meta">
-                            {{ $item->formatted_price }}
+                            {{ $item->formatted_price }} · Tokopedia {{ $item->ecomUrl() ? 'aktif' : '—' }}
                         </div>
                     </div>
                     <div class="row__actions">

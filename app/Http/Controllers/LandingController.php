@@ -112,6 +112,8 @@ class LandingController extends Controller
 
         $hoursDisplay = $outlets->first()->opening_hours ?? '07.00 - 22.00';
 
+        $checkoutEnabled = (bool) config('services.checkout.enabled');
+
         return view('landing', compact(
             'hotspots',
             'categories',
@@ -123,7 +125,8 @@ class LandingController extends Controller
             'igUrl',
             'waEvent',
             'deliveryPlatforms',
-            'hoursDisplay'
+            'hoursDisplay',
+            'checkoutEnabled'
         ));
     }
 }

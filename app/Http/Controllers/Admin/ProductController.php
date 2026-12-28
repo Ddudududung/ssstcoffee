@@ -71,12 +71,14 @@ class ProductController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:1000'],
             'price' => ['required', 'integer', 'min:0', 'max:999999999'],
+            'tokopedia_url' => ['nullable', 'url', 'max:255'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ];
 
         $data = $request->validate($rules);
         unset($data['image']);
         $data['is_active'] = $request->boolean('is_active');
+        $data['tokopedia_url'] = isset($data['tokopedia_url']) ? (trim($data['tokopedia_url']) ?: null) : null;
 
         return $data;
     }

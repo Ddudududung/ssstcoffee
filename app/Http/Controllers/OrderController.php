@@ -15,6 +15,10 @@ class OrderController extends Controller
      */
     public function store(Request $request)
     {
+        // Checkout website sengaja dimatikan untuk publish pertama; pembeli
+        // diarahkan ke Tokopedia lewat products.tokopedia_url.
+        abort_unless(config('services.checkout.enabled'), 404);
+
         $data = $request->validate([
             'customer.name' => ['required', 'string', 'min:2', 'max:120'],
             'customer.phone' => ['required', 'string', 'regex:/^[0-9+\-\s()]{9,25}$/'],

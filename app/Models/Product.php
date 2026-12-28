@@ -38,6 +38,20 @@ class Product extends Model
         return \App\Support\ImageStore::url('merch', \Illuminate\Support\Str::slug($this->name));
     }
 
+    /**
+     * Link toko e-commerce (Tokopedia) untuk tombol "Beli" di landing.
+     * Kosong/bytes tak valid tidak dianggap sebagai tombol aktif.
+     */
+    public function ecomUrl(): ?string
+    {
+        $url = trim((string) $this->tokopedia_url);
+
+        return filter_var($url, FILTER_VALIDATE_URL)
+            && in_array(strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true)
+            ? $url
+            : null;
+    }
+
     public function analytics(): HasMany
     {
         return $this->hasMany(AnalyticsEvent::class);

@@ -38,6 +38,11 @@
                         <label for="description">Deskripsi</label>
                         <textarea id="description" name="description" maxlength="1000">{{ old('description', $item->description) }}</textarea>
                     </div>
+                    <div class="field field--full">
+                        <label for="tokopedia_url">Link Tokopedia (opsional)</label>
+                        <input id="tokopedia_url" name="tokopedia_url" type="url" value="{{ old('tokopedia_url', $item->tokopedia_url) }}" placeholder="https://www.tokopedia.com/...">
+                        <small>Kalau diisi, tombol di website langsung mengarah ke link ini. Kalau kosong, tombol tidak ditampilkan.</small>
+                    </div>
 
                     <div class="field">
                         <span>Status</span>

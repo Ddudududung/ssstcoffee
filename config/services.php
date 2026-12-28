@@ -36,4 +36,11 @@ return [
         'expiry_minutes' => env('QRIS_EXPIRY_MINUTES', 15),
     ],
 
+    // Checkout website dimatikan untuk publish pertama: tombol merch langsung ke
+    // Tokopedia (kolom products.tokopedia_url). Aktifkan kembali lewat .env:
+    // SSST_CHECKOUT_ENABLED=true
+    'checkout' => [
+        'enabled' => env('SSST_CHECKOUT_ENABLED', false),
+    ],
+
 ];
