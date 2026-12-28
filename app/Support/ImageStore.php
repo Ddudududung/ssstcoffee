@@ -76,6 +76,14 @@ class ImageStore
         rename($path, $dir . '/' . $to . '.' . $ext);
     }
 
+    /**
+     * Remove all stored photo variants for a content slug.
+     */
+    public static function delete(string $folder, string $slug): void
+    {
+        self::clear(public_path('images/' . $folder), $slug);
+    }
+
     private static function find(string $folder, string $slug): ?string
     {
         foreach (self::EXTENSIONS as $ext) {

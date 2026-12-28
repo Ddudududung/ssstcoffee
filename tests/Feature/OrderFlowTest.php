@@ -12,6 +12,21 @@ class OrderFlowTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Checkout website dimatikan default; tes alur order dijalankan saat flag aktif.
+        config(['services.checkout.enabled' => true]);
+    }
+
+    public function test_checkout_is_disabled_by_default(): void
+    {
+        config(['services.checkout.enabled' => false]);
+
+        $this->postJson('/pesanan', $this->payload($this->product()))->assertNotFound();
+        $this->assertDatabaseCount('orders', 0);
+    }
+
     private function product(array $overrides = []): Product
     {
         return Product::create(array_merge([

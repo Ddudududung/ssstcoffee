@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\IgEventController;
 use App\Http\Controllers\Admin\MenuItemController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\OutletController;
@@ -38,6 +39,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 
     Route::resource('menu-items', MenuItemController::class)->except('show');
     Route::resource('products', ProductController::class)->except('show');
+    Route::resource('ig-events', IgEventController::class)->except('show');
     Route::resource('outlets', OutletController::class)->except('show');
 
     Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');

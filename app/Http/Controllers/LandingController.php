@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AnalyticsEvent;
 use App\Models\Category;
 use App\Models\Hotspot;
+use App\Models\IgEvent;
 use App\Models\Outlet;
 use App\Models\Product;
 use Illuminate\Support\Str;
@@ -95,11 +96,25 @@ class LandingController extends Controller
             }
         }
 
-        // Galeri: dikosongkan sementara sampai foto Instagram resmi diinput.
-        // Format tiap slide jika sudah siap:
-        // ['img' => '...', 'label' => 'Instagram', 'title' => '...', 'alt' => '...', 'pos' => 'center', 'href' => $igUrl]
+        // Galeri menampilkan event-event dari Instagram (dikelola di admin → Event IG).
         $igUrl = 'https://instagram.com/ssstcoffee';
-        $gallerySlides = [];
+        $gallerySlides = IgEvent::where('is_active', true)
+            ->orderByDesc('event_date')
+            ->orderByDesc('id')
+            ->get()
+            ->map(function (IgEvent $event) use ($igUrl) {
+                return [
+                    'img' => $event->photoUrl(),
+                    'href' => $event->instagramUrl() ?? $igUrl,
+                    'label' => $event->dateLabel(),
+                    'title' => $event->title,
+                    'alt' => $event->title . ' — event SSST Coffee',
+                    'pos' => 'center',
+                ];
+            })
+            ->filter(fn ($slide) => $slide['img'] !== null)
+            ->values()
+            ->all();
 
         $waEvent = 'https://wa.me/6287156178190?text=' . rawurlencode('Halo SSST! Saya mau tanya soal event / kolaborasi di kedai. Bisa dibantu?');
 

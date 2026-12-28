@@ -77,6 +77,8 @@ class OutletController extends Controller
             'grabfood_url' => ['nullable', 'url', 'max:255'],
             'gofood_url' => ['nullable', 'url', 'max:255'],
             'shopeefood_url' => ['nullable', 'url', 'max:255'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);

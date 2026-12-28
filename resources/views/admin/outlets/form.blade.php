@@ -63,6 +63,17 @@
                         <input id="shopeefood_url" name="shopeefood_url" type="url" value="{{ old('shopeefood_url', $item->shopeefood_url) }}">
                     </div>
                     <div class="field">
+                        <label for="latitude">Latitude (opsional)</label>
+                        <input id="latitude" name="latitude" type="number" step="any" min="-90" max="90" value="{{ old('latitude', $item->latitude) }}" placeholder="-6.9073434">
+                    </div>
+                    <div class="field">
+                        <label for="longitude">Longitude (opsional)</label>
+                        <input id="longitude" name="longitude" type="number" step="any" min="-180" max="180" value="{{ old('longitude', $item->longitude) }}" placeholder="107.6257017">
+                    </div>
+                    <div class="field field--full">
+                        <small>Koordinat Google Maps dipakai tombol "Cari outlet terdekat" di website. Klik kanan titik lokasi di Maps → salin angka koordinatnya.</small>
+                    </div>
+                    <div class="field">
                         <label for="sort_order">Urutan tampil</label>
                         <input id="sort_order" name="sort_order" type="number" min="0" step="1" value="{{ old('sort_order', $item->sort_order ?? 0) }}">
                     </div>

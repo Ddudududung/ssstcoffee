@@ -13,6 +13,7 @@
         ['admin.dashboard', 'Ringkasan', 'admin.dashboard'],
         ['admin.menu-items.index', 'Menu kopi', 'admin.menu-items.*'],
         ['admin.products.index', 'Merch', 'admin.products.*'],
+        ['admin.ig-events.index', 'Event IG', 'admin.ig-events.*'],
         ['admin.outlets.index', 'Outlet', 'admin.outlets.*'],
         ['admin.orders.index', 'Pesanan', 'admin.orders.*'],
         ['admin.analytics.index', 'Analytics', 'admin.analytics.*'],

@@ -1558,6 +1558,21 @@ body.nav-open .site-nav { background: #1d1d1f; }
 }
 .outlet-card__meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .outlet-card .eyebrow { color: rgba(245, 245, 247, 0.72); }
+.outlet-card__flags { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.outlet-nearest {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: #e8b27c;
+    color: #1b1309;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+.outlet-nearest[hidden], .nearest-note[hidden] { display: none; }
+.outlet-card.is-nearest { border-color: #e8b27c; box-shadow: 0 0 0 1px rgba(232, 178, 124, 0.35); }
+.nearest-note { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: #e8b27c; }
 .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: rgba(245, 245, 247, 0.88); }
 .status__dot { width: 8px; height: 8px; border-radius: 50%; background: #737375; flex: none; }
 .status.is-open .status__dot { background: #6fbf8b; }

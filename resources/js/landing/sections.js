@@ -380,31 +380,130 @@ export function initOutlets() {
         return { open, close };
     };
 
-    const update = () => {
+    const bandungMinutes = () => {
         const parts = timeFmt.formatToParts(new Date());
         const hour = Number(parts.find((part) => part.type === 'hour')?.value ?? 0);
         const minute = Number(parts.find((part) => part.type === 'minute')?.value ?? 0);
-        let now = hour * 60 + minute;
+        return hour * 60 + minute;
+    };
+
+    const isOpenAt = (card, now) => {
+        const range = parseHours(card.dataset.hours);
+        if (!range) return false;
+        let current = now;
+        if (range.close > 24 * 60 && current < range.close - 24 * 60) current += 24 * 60;
+        return current >= range.open && current < range.close;
+    };
+
+    const update = () => {
+        const now = bandungMinutes();
+        const states = new Map();
 
         cards.forEach((card) => {
             const status = card.querySelector('[data-outlet-status]');
             const text = card.querySelector('[data-outlet-status-text]');
+            const isOpen = isOpenAt(card, now);
+            states.set(card, isOpen);
             if (!status || !text) return;
-
-            const range = parseHours(card.dataset.hours);
-            if (!range) return;
-
-            let current = now;
-            if (range.close > 24 * 60 && current < range.close - 24 * 60) current += 24 * 60;
-            const isOpen = current >= range.open && current < range.close;
 
             status.hidden = false;
             status.classList.toggle('is-open', isOpen);
             status.classList.toggle('is-closed', !isOpen);
             text.textContent = isOpen ? 'Buka sekarang' : 'Tutup';
         });
+
+        return states;
     };
 
     update();
     window.setInterval(update, 60000);
+
+    /* Nearest OPEN outlet: on-demand so we never prompt for location on page load. */
+    const trigger = document.querySelector('[data-nearest-trigger]');
+    const note = document.querySelector('[data-nearest-note]');
+    if (!trigger) return;
+
+    const label = trigger.querySelector('span');
+    const defaultLabel = label?.textContent ?? '';
+    const showNote = (text) => {
+        if (!note) return;
+        note.hidden = false;
+        note.textContent = text;
+    };
+    const clearNearest = () => {
+        cards.forEach((card) => {
+            card.classList.remove('is-nearest');
+            const badge = card.querySelector('[data-outlet-nearest]');
+            if (badge) {
+                badge.hidden = true;
+                badge.textContent = '';
+            }
+        });
+    };
+    const distanceKm = (lat1, lng1, lat2, lng2) => {
+        const rad = Math.PI / 180;
+        const dLat = (lat2 - lat1) * rad;
+        const dLng = (lng2 - lng1) * rad;
+        const a = Math.sin(dLat / 2) ** 2
+            + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+        return 2 * 6371 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    };
+    const formatKm = (km) => km < 1
+        ? `${Math.max(1, Math.round(km * 1000))} m`
+        : `${km.toFixed(1).replace('.', ',')} km`;
+    const finish = () => {
+        trigger.disabled = false;
+        if (label) label.textContent = defaultLabel;
+    };
+
+    trigger.addEventListener('click', () => {
+        if (!navigator.geolocation) {
+            showNote('Lokasi tidak tersedia di browser ini. Pilih outlet bertanda "Buka sekarang" ya.');
+            return;
+        }
+
+        trigger.disabled = true;
+        if (label) label.textContent = 'Mencari…';
+
+        navigator.geolocation.getCurrentPosition((position) => {
+            finish();
+            const states = update();
+            const { latitude, longitude } = position.coords;
+            let nearest = null;
+            let nearestKm = Infinity;
+
+            cards.forEach((card) => {
+                const lat = Number(card.dataset.lat);
+                const lng = Number(card.dataset.lng);
+                if (!Number.isFinite(lat) || !Number.isFinite(lng) || !states.get(card)) return;
+                const km = distanceKm(latitude, longitude, lat, lng);
+                if (km < nearestKm) {
+                    nearestKm = km;
+                    nearest = card;
+                }
+            });
+
+            clearNearest();
+            if (!nearest) {
+                showNote('Semua outlet sedang tutup. Coba lagi nanti ya.');
+                return;
+            }
+
+            const distance = formatKm(nearestKm);
+            nearest.classList.add('is-nearest');
+            const badge = nearest.querySelector('[data-outlet-nearest]');
+            if (badge) {
+                badge.textContent = `Terdekat · ${distance}`;
+                badge.hidden = false;
+            }
+            nearest.parentElement?.prepend(nearest);
+            showNote(`${nearest.dataset.name} adalah outlet buka terdekat dari lokasimu (± ${distance}).`);
+        }, (error) => {
+            finish();
+            clearNearest();
+            showNote(error.code === 1
+                ? 'Izin lokasi ditolak. Pilih outlet bertanda "Buka sekarang" ya.'
+                : 'Lokasi belum terdeteksi. Coba lagi atau pilih outlet bertanda "Buka sekarang".');
+        }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
+    });
 }

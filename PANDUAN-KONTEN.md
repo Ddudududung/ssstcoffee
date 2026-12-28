@@ -32,16 +32,20 @@ Nama   : nama produk di database, aturan sama
 ```
 Contoh: `totebag.jpg`, `tumbler-stainless.jpg`
 
-### Foto galeri (carousel)
-Galeri tidak lagi memakai folder `public/images/gallery/`. Slide diambil dari foto asli yang sudah ada:
-- `public/images/outlets/{nama-outlet}.jpg` (suasana kedai)
-- `public/images/menu/{nama-item}.jpg` (minuman)
-- `public/images/merch/{file}.jpg` (produk)
+### Galeri / Event IG (carousel)
+Galeri khusus menampilkan **event-event dari Instagram**, dikelola sepenuhnya lewat
+panel admin → **Event IG** (tidak perlu akses folder kode/terminal):
 
-Daftar slide, urutan, label, dan judulnya diatur di `$galleryPlan` pada
-`app/Http/Controllers/LandingController.php`. Slide hanya muncul kalau file gambarnya ada.
-Kartu ajakan event WhatsApp selalu jadi slide terakhir. Jumlah slide per layar: 1 (HP),
-2 (tablet ≥700px), 3 (desktop ≥1100px).
+1. Buka admin → Event IG → **Tambah event**.
+2. Isi **Nama event**, **Tanggal event**, **Link post Instagram** (opsional; salin dari IG
+   lewat *Bagikan → Salin tautan*), lalu **pilih foto** dari HP/laptop (JPG/PNG/WebP, maks. 4 MB).
+3. Centang **Tampilkan di website** lalu Simpan. Foto otomatis dikompres & disimpan di
+   `public/images/ig-events/`.
+
+Event dengan tanggal terbaru otomatis muncul di depan. Kalau link post kosong, kartu
+mengarah ke profil `@ssstcoffee`. Event yang disembunyikan tidak muncul. Kartu ajakan
+event WhatsApp selalu jadi slide terakhir. Jumlah slide per layar: 1 (HP),
+2 (tablet ≥700px), 3 (desktop ≥1100px). Belum ada event → tampil placeholder "Event menyusul".
 
 ### Foto ambience outlet
 ```
@@ -105,6 +109,11 @@ Cara kerja link delivery:
 - Selama ketiga kolom URL masih kosong, blok di Menu dan tombol di kartu Lokasi tidak tampil.
 - Jam buka outlet diambil dari kolom `opening_hours`; status "Buka sekarang / Tutup" dihitung
   otomatis dengan zona waktu Bandung (Asia/Jakarta).
+- Tombol **Cari outlet terdekat** di section Lokasi meminta izin lokasi browser *saat diklik*
+  (tidak otomatis saat halaman dibuka), lalu menyorot & memindahkan outlet **buka terdekat**
+  ke urutan pertama beserta perkiraan jaraknya. Kalau izin ditolak/tidak tersedia, cukup pilih
+  outlet bertanda "Buka sekarang". Perhitungan jarak memakai kolom `latitude`/`longitude`
+  (bisa diisi/ubah lewat admin → Outlet → Ubah).
 
 ### Link Tokopedia per produk merch (checkout website sedang dimatikan)
 Untuk publish pertama, **checkout di website dimatikan** (`SSST_CHECKOUT_ENABLED=false`).

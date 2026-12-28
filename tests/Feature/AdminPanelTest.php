@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\AnalyticsEvent;
 use App\Models\Category;
+use App\Models\IgEvent;
 use App\Models\MenuItem;
 use App\Models\Order;
 use App\Models\Outlet;
@@ -182,5 +183,53 @@ class AdminPanelTest extends TestCase
             ->assertOk()
             ->assertSee('instagram')
             ->assertSee('Kopi Uji');
+    }
+
+    public function test_admin_can_manage_ig_events_shown_in_gallery(): void
+    {
+        $admin = $this->admin();
+        $path = public_path('images/ig-events/event-uji.jpg');
+
+        try {
+            $this->actingAs($admin)->get(route('admin.ig-events.create'))->assertOk();
+            $this->actingAs($admin)->get(route('admin.ig-events.index'))->assertOk();
+
+            $this->actingAs($admin)->post(route('admin.ig-events.store'), [
+                'title' => 'Event Uji',
+                'event_date' => '2026-12-28',
+                'instagram_url' => 'https://www.instagram.com/p/tes-event/',
+                'is_active' => '1',
+                'image' => UploadedFile::fake()->image('event.jpg', 800, 600),
+            ])->assertRedirect(route('admin.ig-events.index'));
+
+            $event = IgEvent::where('title', 'Event Uji')->firstOrFail();
+            $this->assertSame('event-uji', $event->slug);
+            $this->assertFileExists($path);
+
+            $this->get('/')
+                ->assertOk()
+                ->assertSee('Event Uji')
+                ->assertSee('https://www.instagram.com/p/tes-event/', false)
+                ->assertSee('data-nearest-trigger', false);
+
+            $this->actingAs($admin)->put(route('admin.ig-events.update', $event), [
+                'title' => 'Event Uji Ubah',
+                'event_date' => '2026-12-28',
+                'instagram_url' => '',
+                'is_active' => '0',
+            ])->assertRedirect(route('admin.ig-events.index'));
+
+            $event->refresh();
+            $this->assertFalse($event->is_active);
+            $this->assertNull($event->instagram_url);
+            $this->get('/')->assertOk()->assertDontSee('Event Uji Ubah');
+
+            $this->actingAs($admin)->delete(route('admin.ig-events.destroy', $event))
+                ->assertRedirect(route('admin.ig-events.index'));
+            $this->assertDatabaseMissing('ig_events', ['id' => $event->id]);
+            $this->assertFileDoesNotExist($path);
+        } finally {
+            @unlink($path);
+        }
     }
 }

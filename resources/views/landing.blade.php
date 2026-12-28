@@ -13,6 +13,7 @@
         'trash' => '<path d="M3.5 4.5h9M6.2 4.5V3.2h3.6v1.3M5 4.5l.5 8.3h5l.5-8.3"/>',
         'check' => '<path d="m3.5 8.2 3 3 6-6.2"/>',
         'instagram' => '<rect x="2.5" y="2.5" width="11" height="11" rx="3"/><circle cx="8" cy="8" r="2.6"/><circle cx="11.2" cy="4.8" r="0.6" fill="currentColor" stroke="none"/>',
+        'pin' => '<path d="M8 14s4.5-4.2 4.5-7.7a4.5 4.5 0 1 0-9 0C3.5 9.8 8 14 8 14Z"/><circle cx="8" cy="6.3" r="1.5"/>',
     ];
     $icon = fn (string $name) => '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . ($iconPaths[$name] ?? '') . '</svg>';
     $scribble = '<svg class="scribble" viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M2 8.5C22 2.5 40 10.5 62 5.5S96 3.5 118 7.5"/></svg>';
@@ -620,15 +621,15 @@
             <div class="wrap section-inner gallery-layout">
                 <div class="gallery-rail">
                     <div class="section-head__title">
-                        <p class="eyebrow">Galeri</p>
+                        <p class="eyebrow">Event IG</p>
                         <h2 class="h1 js-lines">
-                            <span class="line"><span class="line__in">Momen-momen</span></span>
+                            <span class="line"><span class="line__in">Event-event</span></span>
                             <span class="line"><span class="line__in">di SSST.</span></span>
                         </h2>
                         {!! $scribble !!}
                     </div>
 
-                    <p class="body-2 gallery-rail__desc">Geser atau gunakan tombol panah untuk melihat momen lainnya.</p>
+                    <p class="body-2 gallery-rail__desc">Event &amp; kolaborasi dari Instagram kami. Geser atau gunakan tombol panah untuk melihat lainnya.</p>
 
                     <div class="gallery-controls">
                         <p class="gallery-count" aria-live="polite"><span data-car-current>01</span><span class="sep">/</span><span data-car-total>01</span></p>
@@ -660,12 +661,12 @@
                             </a>
                         @empty
                             @for ($slot = 1; $slot <= 6; $slot++)
-                                <div class="gallery-slide gallery-slide--placeholder" data-car-slide aria-label="Slot foto Instagram {{ str_pad($slot, 2, '0', STR_PAD_LEFT) }}">
+                                <div class="gallery-slide gallery-slide--placeholder" data-car-slide aria-label="Slot event Instagram {{ str_pad($slot, 2, '0', STR_PAD_LEFT) }}">
                                     <span class="gallery-ph__index">{{ str_pad($slot, 2, '0', STR_PAD_LEFT) }}</span>
                                     <span class="gallery-ph__icon" aria-hidden="true">{!! $icon('instagram') !!}</span>
                                     <span class="gallery-ph__text">
-                                        <span class="gallery-ph__label">Instagram</span>
-                                        <span class="gallery-ph__title">Foto menyusul</span>
+                                        <span class="gallery-ph__label">Event IG</span>
+                                        <span class="gallery-ph__title">Event menyusul</span>
                                     </span>
                                 </div>
                             @endfor
@@ -746,9 +747,13 @@
                     <div class="section-head__aside">
                         <p class="body-2">Buka dari pagi sampai malam. Mampir sebelum jalan, sesudah makan, atau pas pulang.</p>
                         <div class="inline-links">
+                            <button type="button" class="chip" data-nearest-trigger>
+                                {!! $icon('pin') !!}<span>Cari outlet terdekat</span>
+                            </button>
                             <a class="chip" href="https://instagram.com/ssstcoffee" target="_blank" rel="noopener">@ssstcoffee {!! $icon('arrow-up-right') !!}</a>
                             <a class="chip" href="https://wa.me/6287156178190" target="_blank" rel="noopener">(62) 8715 6178 190 {!! $icon('arrow-up-right') !!}</a>
                         </div>
+                        <p class="nearest-note" data-nearest-note role="status" aria-live="polite" hidden></p>
                     </div>
                 </div>
 
@@ -763,14 +768,17 @@
                                 ['url' => $outlet->shopeefood_url, 'label' => 'ShopeeFood', 'color' => '#F05123'],
                             ])->filter(fn ($l) => ! empty($l['url']));
                         @endphp
-                        <article class="outlet-card" data-outlet data-hours="{{ $outlet->opening_hours }}">
+                        <article class="outlet-card" data-outlet data-hours="{{ $outlet->opening_hours }}" data-lat="{{ $outlet->latitude }}" data-lng="{{ $outlet->longitude }}" data-name="{{ $outlet->name }}">
                             @if (file_exists($outletImgPath))
                                 <img class="outlet-card__img" src="{{ asset($outletImg) }}?v={{ filemtime($outletImgPath) }}" alt="Suasana {{ $outlet->name }}, SSST Coffee Bandung" width="1600" height="1068" loading="lazy" draggable="false">
                             @endif
                             <div class="outlet-card__overlay">
                                 <div class="outlet-card__meta">
                                     <p class="eyebrow">{{ $outlet->city }}</p>
-                                    <span class="status" data-outlet-status hidden><span class="status__dot" aria-hidden="true"></span><span data-outlet-status-text></span></span>
+                                    <div class="outlet-card__flags">
+                                        <span class="outlet-nearest" data-outlet-nearest hidden></span>
+                                        <span class="status" data-outlet-status hidden><span class="status__dot" aria-hidden="true"></span><span data-outlet-status-text></span></span>
+                                    </div>
                                 </div>
                                 <h3 class="outlet-card__name">{{ $outlet->name }}</h3>
                                 <p class="outlet-card__address">{{ $outlet->address }}</p>
