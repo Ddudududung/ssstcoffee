@@ -1573,6 +1573,26 @@ body.nav-open .site-nav { background: #1d1d1f; }
 .outlet-nearest[hidden], .nearest-note[hidden] { display: none; }
 .outlet-card.is-nearest { border-color: #e8b27c; box-shadow: 0 0 0 1px rgba(232, 178, 124, 0.35); }
 .nearest-note { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: #e8b27c; }
+.nearest-area { position: relative; padding-right: 30px; }
+.nearest-area select {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    outline: none;
+}
+.nearest-area option { background: #1b1714; color: #f5f5f7; }
+.nearest-area::after {
+    content: '▾';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    opacity: 0.7;
+}
 .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: rgba(245, 245, 247, 0.88); }
 .status__dot { width: 8px; height: 8px; border-radius: 50%; background: #737375; flex: none; }
 .status.is-open .status__dot { background: #6fbf8b; }
