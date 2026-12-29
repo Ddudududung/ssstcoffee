@@ -45,7 +45,7 @@ panel admin → **Event IG** (tidak perlu akses folder kode/terminal):
 Event dengan tanggal terbaru otomatis muncul di depan. Kalau link post kosong, kartu
 mengarah ke profil `@ssstcoffee`. Event yang disembunyikan tidak muncul. Kartu ajakan
 event WhatsApp selalu jadi slide terakhir. Jumlah slide per layar: 1 (HP),
-2 (tablet ≥700px), 3 (desktop ≥1100px). Belum ada event → tampil placeholder "Event menyusul".
+2 (tablet ≥700px), 3 (desktop ≥1100px). Belum ada event → tampil placeholder "Foto menyusul".
 
 ### Foto ambience outlet
 ```

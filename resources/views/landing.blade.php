@@ -621,15 +621,15 @@
             <div class="wrap section-inner gallery-layout">
                 <div class="gallery-rail">
                     <div class="section-head__title">
-                        <p class="eyebrow">Event IG</p>
+                        <p class="eyebrow">Galeri</p>
                         <h2 class="h1 js-lines">
-                            <span class="line"><span class="line__in">Event-event</span></span>
+                            <span class="line"><span class="line__in">Momen-momen</span></span>
                             <span class="line"><span class="line__in">di SSST.</span></span>
                         </h2>
                         {!! $scribble !!}
                     </div>
 
-                    <p class="body-2 gallery-rail__desc">Event &amp; kolaborasi dari Instagram kami. Geser atau gunakan tombol panah untuk melihat lainnya.</p>
+                    <p class="body-2 gallery-rail__desc">Geser atau gunakan tombol panah untuk melihat momen lainnya.</p>
 
                     <div class="gallery-controls">
                         <p class="gallery-count" aria-live="polite"><span data-car-current>01</span><span class="sep">/</span><span data-car-total>01</span></p>
@@ -661,12 +661,12 @@
                             </a>
                         @empty
                             @for ($slot = 1; $slot <= 6; $slot++)
-                                <div class="gallery-slide gallery-slide--placeholder" data-car-slide aria-label="Slot event Instagram {{ str_pad($slot, 2, '0', STR_PAD_LEFT) }}">
+                                <div class="gallery-slide gallery-slide--placeholder" data-car-slide aria-label="Slot foto Instagram {{ str_pad($slot, 2, '0', STR_PAD_LEFT) }}">
                                     <span class="gallery-ph__index">{{ str_pad($slot, 2, '0', STR_PAD_LEFT) }}</span>
                                     <span class="gallery-ph__icon" aria-hidden="true">{!! $icon('instagram') !!}</span>
                                     <span class="gallery-ph__text">
-                                        <span class="gallery-ph__label">Event IG</span>
-                                        <span class="gallery-ph__title">Event menyusul</span>
+                                        <span class="gallery-ph__label">Instagram</span>
+                                        <span class="gallery-ph__title">Foto menyusul</span>
                                     </span>
                                 </div>
                             @endfor
