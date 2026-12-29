@@ -646,7 +646,7 @@ body.nav-open .site-nav { background: #1d1d1f; }
     min-height: 300px;
     width: auto;
     aspect-ratio: 1440 / 600;
-    min-width: 780px;
+    min-width: 720px;
 }
 .hero-room {
     position: absolute;
@@ -713,7 +713,7 @@ body.nav-open .site-nav { background: #1d1d1f; }
 
 @media (max-height: 700px) and (max-width: 899px) {
     .hero-title { font-size: clamp(40px, 11vw, 64px); }
-    .hero-stage { min-height: 240px; min-width: 660px; }
+    .hero-stage { min-height: 240px; min-width: 576px; }
 }
 
 /* Very short portrait phones */
@@ -721,7 +721,7 @@ body.nav-open .site-nav { background: #1d1d1f; }
     .hero-inner { padding-block: 10px 8px; }
     .hero-title { margin-top: 3px; font-size: clamp(36px, 10.5vw, 56px); }
     .hero-head .scribble { margin-top: 6px; }
-    .hero-stage { min-height: 220px; min-width: 600px; }
+    .hero-stage { min-height: 220px; min-width: 528px; }
 }
 
 /* Landscape phones */
@@ -730,7 +730,7 @@ body.nav-open .site-nav { background: #1d1d1f; }
     .hero-title { margin-top: 2px; font-size: clamp(32px, 8vh, 48px); }
     .hero-head .scribble { width: 92px; height: 9px; margin-top: 4px; }
     .hero-scene { margin-top: 4px; }
-    .hero-stage { min-height: 0; max-height: 100%; min-width: 560px; }
+    .hero-stage { min-height: 0; max-height: 100%; min-width: 0; }
 }
 
 /* Desktop composition: full-width panoramic café map */
@@ -751,11 +751,11 @@ body.nav-open .site-nav { background: #1d1d1f; }
     }
     .hero-stage {
         flex: 0 0 auto;
-        width: min(100cqw, calc(100cqh * 1440 / 560));
+        width: min(100cqw, calc(100cqh * 1440 / 600));
         max-width: 1760px;
         min-width: 0;
         height: auto;
-        max-height: 100%;
+        max-height: none;
         min-height: 0;
         aspect-ratio: 1440 / 600;
     }
@@ -1031,14 +1031,15 @@ body.nav-open .site-nav { background: #1d1d1f; }
 }
 .merch-card__foot {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px 12px;
     margin-top: auto;
     padding-top: 12px;
     border-top: 1px solid var(--line);
 }
-.price { font-size: 15px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.price { flex: 0 0 auto; font-size: 15px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .merch-dots { display: flex; justify-content: center; gap: 0; margin-top: 8px; }
 .merch-dot {
@@ -1704,7 +1705,7 @@ body.nav-open .site-nav { background: #1d1d1f; }
    MERCH CART & CHECKOUT DRAWER
    ═══════════════════════════════════════════════════════════════ */
 .merch-cart-trigger { gap: 8px; }
-.merch-add-btn { min-height: 36px; padding: 0 14px; font-size: 13px; }
+.merch-add-btn { flex: 1 1 140px; min-height: 36px; padding: 0 12px; font-size: 12.5px; }
 .cart-badge {
     display: inline-flex;
     align-items: center;
