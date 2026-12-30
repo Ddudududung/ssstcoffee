@@ -70,7 +70,7 @@ export function initReveals() {
         });
     }
 
-    /* Gallery footer line (pinned deck controls its own card stack). */
+    /* Gallery footer line. */
     const galleryFoot = document.querySelector('.gallery-foot');
     if (galleryFoot) {
         gsap.fromTo(galleryFoot, { y: 14, autoAlpha: 0 }, {

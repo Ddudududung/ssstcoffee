@@ -1,204 +1,60 @@
 /**
- * Gallery:
- * - `initGalleryPinned()`: GSAP ScrollTrigger pinned section with layered photo cards
- *   stacking on top of each other as the user scrolls, then releasing smoothly into #cerita.
- * - `initGallery()`: horizontal Draggable carousel fallback (used for reduced motion).
+ * Gallery: horizontal GSAP carousel with seamless looping.
+ * Cards sit side by side in a row; arrows, dots, keyboard and drag/swipe share one track.
+ * The track holds [pre clones][originals][post clones] so wrapping forward keeps sliding
+ * in the same direction instead of jumping back to the start.
  */
-import { gsap, ScrollTrigger, Draggable, isReduced, pad2, scrollToY } from './core';
+import { gsap, Draggable, isReduced } from './core';
 
-export function initGalleryPinned() {
-    const section = document.getElementById('gallery');
-    const carousel = section?.querySelector('[data-carousel]');
-    const track = carousel?.querySelector('[data-car-track]');
-    const slides = track ? Array.from(track.querySelectorAll('[data-car-slide]')) : [];
-    if (!section || !carousel || !track || slides.length < 2) return () => {};
-
-    const prevBtn = section.querySelector('[data-car-prev]');
-    const nextBtn = section.querySelector('[data-car-next]');
-    const currentEl = section.querySelector('[data-car-current]');
-    const totalEl = section.querySelector('[data-car-total]');
-    const progressEl = section.querySelector('[data-car-progress]');
-    const dotsEl = section.querySelector('[data-car-dots]');
-
-    section.classList.add('is-pinned-deck');
-    if (totalEl) totalEl.textContent = pad2(slides.length);
-
-    let activeIndex = 0;
-    const maxIndex = slides.length - 1;
-    const holdDuration = 0.3;
-    const totalDuration = maxIndex + holdDuration;
-
-    /* Build pagination dots synced to scroll layers. */
-    const dots = [];
-    if (dotsEl) {
-        dotsEl.innerHTML = '';
-        slides.forEach((_, i) => {
-            const dot = document.createElement('button');
-            dot.type = 'button';
-            dot.className = 'gallery-dot';
-            dot.setAttribute('aria-label', `Lihat kartu ${i + 1} dari ${slides.length}`);
-            dot.addEventListener('click', () => goToSlide(i));
-            dotsEl.appendChild(dot);
-            dots.push(dot);
-        });
-    }
-
-    const syncUI = (index, progress = null) => {
-        const clamped = Math.max(0, Math.min(maxIndex, index));
-        activeIndex = clamped;
-        if (currentEl) currentEl.textContent = pad2(clamped + 1);
-        if (prevBtn) prevBtn.disabled = clamped <= 0;
-        if (nextBtn) nextBtn.disabled = clamped >= maxIndex;
-        if (progressEl) {
-            const ratio = progress !== null ? Math.max(0, Math.min(1, progress)) : clamped / maxIndex;
-            gsap.set(progressEl, { scaleX: Math.max(1 / slides.length, ratio) });
-        }
-        dots.forEach((dot, i) => {
-            const on = i === clamped;
-            dot.classList.toggle('is-active', on);
-            if (on) dot.setAttribute('aria-current', 'true');
-            else dot.removeAttribute('aria-current');
-        });
-    };
-
-    /* Initial layered stack state: card 0 visible, remaining cards waiting below. */
-    slides.forEach((slide, i) => {
-        gsap.set(slide, {
-            zIndex: i + 1,
-            yPercent: i === 0 ? 0 : 110,
-            y: 0,
-            scale: i === 0 ? 1 : 1.03,
-            rotation: i === 0 ? 0 : (i % 2 === 0 ? -3 : 3),
-            autoAlpha: i === 0 ? 1 : 0,
-        });
-    });
-
-    const tl = gsap.timeline({ defaults: { ease: 'none' } });
-
-    for (let i = 1; i < slides.length; i++) {
-        const pos = i - 1;
-        const restRotation = i === maxIndex ? 0 : (i % 2 === 0 ? -1.4 : 1.4);
-
-        tl.to(slides[i], {
-            yPercent: 0,
-            scale: 1,
-            rotation: restRotation,
-            autoAlpha: 1,
-            duration: 1,
-            ease: 'power2.out',
-        }, pos);
-
-        for (let prev = i - 1; prev >= 0; prev--) {
-            const depth = i - prev;
-            if (depth <= 3) {
-                tl.to(slides[prev], {
-                    scale: 1 - depth * 0.045,
-                    y: -depth * 14,
-                    opacity: Math.max(0.32, 1 - depth * 0.24),
-                    duration: 1,
-                    ease: 'power2.out',
-                }, pos);
-            } else if (depth === 4) {
-                tl.to(slides[prev], {
-                    opacity: 0,
-                    duration: 0.6,
-                    ease: 'power1.out',
-                }, pos);
-            }
-        }
-    }
-
-    /* Short hold on final card before releasing the pin into #cerita. */
-    tl.to({}, { duration: holdDuration });
-
-    const st = ScrollTrigger.create({
-        trigger: section,
-        start: 'top top',
-        end: () => `+=${Math.max(1, maxIndex) * Math.round(window.innerHeight * 0.65)}`,
-        pin: true,
-        pinSpacing: true,
-        anticipatePin: 1,
-        scrub: 0.7,
-        invalidateOnRefresh: true,
-        animation: tl,
-        onUpdate(self) {
-            const timelineTime = self.progress * totalDuration;
-            const current = Math.min(maxIndex, Math.round(timelineTime));
-            syncUI(current, Math.min(1, timelineTime / maxIndex));
-        },
-    });
-
-    const goToSlide = (targetIdx) => {
-        const clamped = Math.max(0, Math.min(maxIndex, targetIdx));
-        const ratio = Math.min(1, clamped / totalDuration);
-        const targetY = st.start + (st.end - st.start) * ratio;
-        scrollToY(targetY);
-    };
-
-    const onPrev = () => goToSlide(activeIndex - 1);
-    const onNext = () => goToSlide(activeIndex + 1);
-    const onKeyDown = (event) => {
-        if (event.key === 'ArrowLeft') {
-            event.preventDefault();
-            onPrev();
-        } else if (event.key === 'ArrowRight') {
-            event.preventDefault();
-            onNext();
-        } else if (event.key === 'Home') {
-            event.preventDefault();
-            goToSlide(0);
-        } else if (event.key === 'End') {
-            event.preventDefault();
-            goToSlide(maxIndex);
-        }
-    };
-
-    prevBtn?.addEventListener('click', onPrev);
-    nextBtn?.addEventListener('click', onNext);
-    carousel.addEventListener('keydown', onKeyDown);
-
-    syncUI(0, 0);
-
-    return () => {
-        prevBtn?.removeEventListener('click', onPrev);
-        nextBtn?.removeEventListener('click', onNext);
-        carousel.removeEventListener('keydown', onKeyDown);
-        st.kill();
-        tl.kill();
-        section.classList.remove('is-pinned-deck');
-        gsap.set(slides, { clearProps: 'all' });
-        if (progressEl) gsap.set(progressEl, { clearProps: 'transform' });
-    };
-}
-
-/** Fallback horizontal Draggable carousel (for prefers-reduced-motion). */
 export function initGallery() {
     const carousel = document.querySelector('[data-carousel]');
     if (!carousel) return;
 
     const track = carousel.querySelector('[data-car-track]');
-    const slides = track ? Array.from(track.querySelectorAll('[data-car-slide]')) : [];
-    if (!track || !slides.length) return;
+    const originals = track ? Array.from(track.querySelectorAll('[data-car-slide]')) : [];
+    if (!track || !originals.length) return;
 
-    const prevBtn = document.querySelector('[data-car-prev]');
-    const nextBtn = document.querySelector('[data-car-next]');
-    const currentEl = document.querySelector('[data-car-current]');
-    const totalEl = document.querySelector('[data-car-total]');
-    const progressEl = document.querySelector('[data-car-progress]');
+    const prevBtn = carousel.querySelector('[data-car-prev]');
+    const nextBtn = carousel.querySelector('[data-car-next]');
     const dotsEl = document.querySelector('[data-car-dots]');
+
+    const count = originals.length;
+
+    const createClone = (slide) => {
+        const clone = slide.cloneNode(true);
+        clone.setAttribute('data-car-clone', '');
+        clone.setAttribute('aria-hidden', 'true');
+        clone.removeAttribute('data-car-slide');
+        if (clone.tagName === 'A') clone.setAttribute('tabindex', '-1');
+        clone.querySelectorAll('img').forEach((img) => {
+            img.setAttribute('loading', 'eager');
+            img.setAttribute('draggable', 'false');
+        });
+        return clone;
+    };
+
+    const preFragment = document.createDocumentFragment();
+    originals.forEach((slide) => preFragment.appendChild(createClone(slide)));
+    track.insertBefore(preFragment, track.firstChild);
+
+    const postFragment = document.createDocumentFragment();
+    originals.forEach((slide) => postFragment.appendChild(createClone(slide)));
+    track.appendChild(postFragment);
+
+    const clones = Array.from(track.querySelectorAll('[data-car-clone]'));
+    const allSlides = Array.from(track.children).filter((el) => el.matches('.gallery-slide'));
 
     let perView = 1;
     let gap = 0;
     let slideW = 0;
     let step = 0;
-    let maxIndex = 0;
-    let maxOffset = 0;
     let index = 0;
 
     let drag = null;
     let dots = [];
     let suppressClick = false;
     let pressX = 0;
+    let isWrapping = false;
 
     const getPerView = () => {
         const w = window.innerWidth;
@@ -207,7 +63,8 @@ export function initGallery() {
         return 1;
     };
 
-    const offsetFor = (i) => Math.max(0, Math.min(i, maxIndex)) * step;
+    const canonicalPos = (i) => count + i;
+    const canonicalX = (i) => -canonicalPos(i) * step;
 
     const buildDots = () => {
         if (!dotsEl) {
@@ -216,50 +73,20 @@ export function initGallery() {
         }
         dotsEl.innerHTML = '';
         dots = [];
-        for (let i = 0; i <= maxIndex; i++) {
+        for (let i = 0; i < count; i++) {
             const dot = document.createElement('button');
             dot.type = 'button';
             dot.className = 'gallery-dot';
-            dot.setAttribute('aria-label', `Ke slide ${i + 1} dari ${maxIndex + 1}`);
+            dot.setAttribute('aria-label', `Ke slide ${i + 1} dari ${count}`);
             dot.addEventListener('click', () => goTo(i));
             dotsEl.appendChild(dot);
             dots.push(dot);
         }
     };
 
-    const updateSlideDepth = (activeIndex, { immediate = false } = {}) => {
-        if (isReduced()) {
-            gsap.set(slides, { clearProps: 'scale,opacity' });
-            return;
-        }
-        slides.forEach((slide, i) => {
-            const inView = i >= activeIndex && i < activeIndex + perView;
-            const targetScale = inView ? 1 : 0.94;
-            const targetOpacity = inView ? 1 : 0.65;
-            if (immediate) {
-                gsap.set(slide, { scale: targetScale, opacity: targetOpacity });
-            } else {
-                gsap.to(slide, {
-                    scale: targetScale,
-                    opacity: targetOpacity,
-                    duration: 0.55,
-                    ease: 'ssst',
-                    overwrite: 'auto',
-                });
-            }
-        });
-    };
-
-    const updateUI = ({ immediate = false } = {}) => {
-        if (currentEl) currentEl.textContent = pad2(index + 1);
-        if (totalEl) totalEl.textContent = pad2(maxIndex + 1);
-        if (prevBtn) prevBtn.disabled = index <= 0;
-        if (nextBtn) nextBtn.disabled = index >= maxIndex;
-        if (progressEl) {
-            const targetScale = (index + 1) / (maxIndex + 1);
-            if (isReduced() || immediate) gsap.set(progressEl, { scaleX: targetScale });
-            else gsap.to(progressEl, { scaleX: targetScale, duration: 0.55, ease: 'ssst', overwrite: 'auto' });
-        }
+    const updateUI = () => {
+        if (prevBtn) prevBtn.disabled = false;
+        if (nextBtn) nextBtn.disabled = false;
         dots.forEach((dot, i) => {
             const on = i === index;
             dot.classList.toggle('is-active', on);
@@ -268,24 +95,108 @@ export function initGallery() {
         });
     };
 
-    const goTo = (nextIndex, { duration = 0.65 } = {}) => {
-        index = Math.max(0, Math.min(maxIndex, Math.round(nextIndex)));
-        updateUI();
-        updateSlideDepth(index);
-        const x = -offsetFor(index);
+    const syncDepth = (pos, { immediate = false } = {}) => {
+        if (isReduced()) {
+            gsap.set(allSlides, { clearProps: 'scale,opacity' });
+            return;
+        }
+        allSlides.forEach((slide, i) => {
+            const dist = i < pos
+                ? pos - i
+                : i >= pos + perView
+                    ? i - (pos + perView - 1)
+                    : 0;
+            const clamped = Math.min(1, dist);
+            const scale = 1 - clamped * 0.06;
+            const opacity = 1 - clamped * 0.35;
+            if (immediate) {
+                gsap.set(slide, { scale, opacity });
+            } else {
+                gsap.to(slide, {
+                    scale,
+                    opacity,
+                    duration: 0.45,
+                    ease: 'ssst',
+                    overwrite: 'auto',
+                });
+            }
+        });
+    };
 
+    const animateX = (targetX, { duration = 0.65, onComplete } = {}) => {
+        gsap.killTweensOf(track);
         if (isReduced() || duration === 0) {
-            gsap.set(track, { x });
+            gsap.set(track, { x: targetX });
+            syncDepth(-targetX / step, { immediate: true });
+            onComplete?.();
             drag?.update();
             return;
         }
-
         gsap.to(track, {
-            x,
+            x: targetX,
             duration,
             ease: 'ssst',
             overwrite: 'auto',
-            onComplete: () => drag?.update(),
+            onUpdate: () => syncDepth(-gsap.getProperty(track, 'x') / step, { immediate: true }),
+            onComplete: () => {
+                onComplete?.();
+                drag?.update();
+            },
+        });
+    };
+
+    const settleCanonical = (targetIndex) => {
+        index = targetIndex;
+        const pos = canonicalPos(index);
+        gsap.set(track, { x: -pos * step });
+        syncDepth(pos, { immediate: true });
+        updateUI();
+        drag?.update();
+        isWrapping = false;
+    };
+
+    const goTo = (targetIndex, { duration = 0.65 } = {}) => {
+        if (isWrapping) return;
+        const target = Math.max(0, Math.min(count - 1, Math.round(targetIndex)));
+        if (target === index) return;
+        index = target;
+        updateUI();
+        const pos = canonicalPos(index);
+        animateX(-pos * step, {
+            duration,
+            onComplete: () => syncDepth(pos, { immediate: true }),
+        });
+    };
+
+    const goNext = () => {
+        if (isWrapping || count <= 1) return;
+        if (index < count - 1) {
+            goTo(index + 1);
+            return;
+        }
+        /* Last slide -> first slide: keep moving left into the post clones, then snap silently. */
+        isWrapping = true;
+        index = 0;
+        updateUI();
+        animateX(-(2 * count) * step, {
+            duration: 0.65,
+            onComplete: () => settleCanonical(0),
+        });
+    };
+
+    const goPrev = () => {
+        if (isWrapping || count <= 1) return;
+        if (index > 0) {
+            goTo(index - 1);
+            return;
+        }
+        /* First slide -> last slide: step into the pre clones, then snap silently. */
+        isWrapping = true;
+        index = count - 1;
+        updateUI();
+        animateX(-(count - 1) * step, {
+            duration: 0.65,
+            onComplete: () => settleCanonical(count - 1),
         });
     };
 
@@ -295,18 +206,30 @@ export function initGallery() {
             drag = null;
         }
         gsap.killTweensOf(track);
-        gsap.set(track, { x: -offsetFor(index) });
+        isWrapping = false;
+        gsap.set(track, { x: canonicalX(index) });
+        syncDepth(canonicalPos(index), { immediate: true });
 
         try {
             const [instance] = Draggable.create(track, {
                 type: 'x',
-                bounds: { minX: -maxOffset, maxX: 0 },
+                bounds: {
+                    minX: -(3 * count - perView) * step,
+                    maxX: 0,
+                },
                 edgeResistance: 0.85,
                 allowNativeTouchScrolling: true,
                 dragClickables: true,
                 cursor: 'grab',
                 activeCursor: 'grabbing',
                 onPress() {
+                    if (isWrapping) {
+                        gsap.killTweensOf(track);
+                        const pos = canonicalPos(index);
+                        gsap.set(track, { x: -pos * step });
+                        syncDepth(pos, { immediate: true });
+                        isWrapping = false;
+                    }
                     gsap.killTweensOf(track);
                     this.update();
                     pressX = this.x;
@@ -317,23 +240,33 @@ export function initGallery() {
                 },
                 onDrag() {
                     if (Math.abs(this.x - pressX) > 6) suppressClick = true;
-                    if (!isReduced() && step > 0) {
-                        const virtualIndex = Math.max(0, Math.min(maxIndex, -this.x / step));
-                        slides.forEach((slide, i) => {
-                            const dist = i < virtualIndex
-                                ? virtualIndex - i
-                                : i >= virtualIndex + perView
-                                    ? i - (virtualIndex + perView - 1)
-                                    : 0;
-                            const clamped = Math.min(1, dist);
-                            gsap.set(slide, { scale: 1 - clamped * 0.06, opacity: 1 - clamped * 0.35 });
-                        });
-                    }
+                    syncDepth(-this.x / step, { immediate: true });
                 },
                 onDragEnd() {
                     track.classList.remove('is-dragging');
-                    const snapped = Math.max(0, Math.min(maxIndex, Math.round(-this.x / step)));
-                    goTo(snapped, { duration: 0.55 });
+                    const maxExt = 3 * count - perView;
+                    const ext = Math.max(0, Math.min(maxExt, Math.round(-this.x / step)));
+                    const targetIndex = ((ext % count) + count) % count;
+                    const wraps = ext < count || ext >= 2 * count;
+                    index = targetIndex;
+                    updateUI();
+                    if (wraps) isWrapping = true;
+
+                    if (isReduced()) {
+                        settleCanonical(targetIndex);
+                        return;
+                    }
+                    animateX(-ext * step, {
+                        duration: 0.55,
+                        onComplete: () => {
+                            if (wraps) {
+                                settleCanonical(targetIndex);
+                            } else {
+                                syncDepth(ext, { immediate: true });
+                                drag?.update();
+                            }
+                        },
+                    });
                 },
             });
             drag = instance;
@@ -347,50 +280,48 @@ export function initGallery() {
         if (!cw) return;
 
         gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 0;
-        perView = Math.min(getPerView(), slides.length);
+        perView = Math.max(1, Math.min(getPerView(), count));
         slideW = Math.max(0, (cw - gap * (perView - 1)) / perView);
         step = slideW + gap;
-        maxIndex = Math.max(0, slides.length - perView);
-        maxOffset = maxIndex * step;
 
         track.style.setProperty('--slide-w', `${slideW}px`);
-        index = Math.max(0, Math.min(index, maxIndex));
+        index = Math.max(0, Math.min(index, count - 1));
 
         buildDots();
-        updateUI({ immediate: true });
-        updateSlideDepth(index, { immediate: true });
+        updateUI();
         buildDraggable();
     };
 
-    const onPrevClick = () => goTo(index - 1);
-    const onNextClick = () => goTo(index + 1);
+    const onPrevClick = () => goPrev();
+    const onNextClick = () => goNext();
     const onKeyDown = (event) => {
         if (event.key === 'ArrowLeft') {
             event.preventDefault();
-            goTo(index - 1);
+            goPrev();
         } else if (event.key === 'ArrowRight') {
             event.preventDefault();
-            goTo(index + 1);
+            goNext();
         } else if (event.key === 'Home') {
             event.preventDefault();
             goTo(0);
         } else if (event.key === 'End') {
             event.preventDefault();
-            goTo(maxIndex);
+            goTo(count - 1);
         }
+    };
+    const onTrackDragStart = (event) => event.preventDefault();
+    const onTrackClick = (event) => {
+        if (!suppressClick) return;
+        event.preventDefault();
+        event.stopPropagation();
+        suppressClick = false;
     };
 
     prevBtn?.addEventListener('click', onPrevClick);
     nextBtn?.addEventListener('click', onNextClick);
     carousel.addEventListener('keydown', onKeyDown);
-
-    track.addEventListener('dragstart', (event) => event.preventDefault());
-    track.addEventListener('click', (event) => {
-        if (!suppressClick) return;
-        event.preventDefault();
-        event.stopPropagation();
-        suppressClick = false;
-    }, true);
+    track.addEventListener('dragstart', onTrackDragStart);
+    track.addEventListener('click', onTrackClick, true);
 
     layout();
 
@@ -410,182 +341,32 @@ export function initGallery() {
         });
     };
 
+    const cleanup = () => {
+        window.removeEventListener('resize', schedule);
+        drag?.kill();
+        drag = null;
+        gsap.killTweensOf(track);
+        gsap.killTweensOf(allSlides);
+        track.style.removeProperty('--slide-w');
+        gsap.set(track, { clearProps: 'transform' });
+        gsap.set(allSlides, { clearProps: 'transform,opacity' });
+        clones.forEach((clone) => clone.remove());
+        if (dotsEl) dotsEl.innerHTML = '';
+        prevBtn?.removeEventListener('click', onPrevClick);
+        nextBtn?.removeEventListener('click', onNextClick);
+        carousel.removeEventListener('keydown', onKeyDown);
+        track.removeEventListener('dragstart', onTrackDragStart);
+        track.removeEventListener('click', onTrackClick, true);
+    };
+
     if (typeof ResizeObserver !== 'undefined') {
         const ro = new ResizeObserver(schedule);
         ro.observe(carousel);
         return () => {
             ro.disconnect();
-            window.removeEventListener('resize', schedule);
-            drag?.kill();
-            gsap.killTweensOf(track);
-            gsap.killTweensOf(slides);
-            track.style.removeProperty('--slide-w');
-            gsap.set(track, { clearProps: 'transform' });
-            gsap.set(slides, { clearProps: 'transform,opacity' });
-            prevBtn?.removeEventListener('click', onPrevClick);
-            nextBtn?.removeEventListener('click', onNextClick);
-            carousel.removeEventListener('keydown', onKeyDown);
+            cleanup();
         };
     }
     window.addEventListener('resize', schedule, { passive: true });
-    return () => {
-        window.removeEventListener('resize', schedule);
-        drag?.kill();
-        gsap.killTweensOf(track);
-        gsap.killTweensOf(slides);
-        track.style.removeProperty('--slide-w');
-        gsap.set(track, { clearProps: 'transform' });
-        gsap.set(slides, { clearProps: 'transform,opacity' });
-        prevBtn?.removeEventListener('click', onPrevClick);
-        nextBtn?.removeEventListener('click', onNextClick);
-        carousel.removeEventListener('keydown', onKeyDown);
-    };
-}
-
-/**
- * Interactive stacked-deck gallery without vertical scroll-pinning.
- * Keeps the layered card stack & GSAP animations, controlled via buttons, dots,
- * keyboard arrows, or horizontal swipe.
- */
-export function initGalleryDeck() {
-    const section = document.getElementById('gallery');
-    const carousel = section?.querySelector('[data-carousel]');
-    const track = carousel?.querySelector('[data-car-track]');
-    const slides = track ? Array.from(track.querySelectorAll('[data-car-slide]')) : [];
-    if (!section || !carousel || !track || slides.length < 2) return () => {};
-
-    const prevBtn = section.querySelector('[data-car-prev]');
-    const nextBtn = section.querySelector('[data-car-next]');
-    const currentEl = section.querySelector('[data-car-current]');
-    const totalEl = section.querySelector('[data-car-total]');
-    const progressEl = section.querySelector('[data-car-progress]');
-    const dotsEl = section.querySelector('[data-car-dots]');
-
-    section.classList.add('is-pinned-deck');
-    if (totalEl) totalEl.textContent = pad2(slides.length);
-
-    let activeIndex = 0;
-    const maxIndex = slides.length - 1;
-    const dots = [];
-
-    if (dotsEl) {
-        dotsEl.innerHTML = '';
-        slides.forEach((_, i) => {
-            const dot = document.createElement('button');
-            dot.type = 'button';
-            dot.className = 'gallery-dot';
-            dot.setAttribute('aria-label', `Lihat kartu ${i + 1} dari ${slides.length}`);
-            dot.addEventListener('click', () => goToSlide(i));
-            dotsEl.appendChild(dot);
-            dots.push(dot);
-        });
-    }
-
-    const syncUI = (index) => {
-        if (currentEl) currentEl.textContent = pad2(index + 1);
-        if (prevBtn) prevBtn.disabled = index <= 0;
-        if (nextBtn) nextBtn.disabled = index >= maxIndex;
-        if (progressEl) {
-            gsap.to(progressEl, {
-                scaleX: Math.max(1 / slides.length, index / maxIndex),
-                duration: 0.35,
-                ease: 'power2.out',
-                overwrite: 'auto',
-            });
-        }
-        dots.forEach((dot, i) => {
-            const on = i === index;
-            dot.classList.toggle('is-active', on);
-            if (on) dot.setAttribute('aria-current', 'true');
-            else dot.removeAttribute('aria-current');
-        });
-    };
-
-    const renderDeck = (index, immediate = false) => {
-        const dur = immediate ? 0 : 0.45;
-        slides.forEach((slide, i) => {
-            gsap.set(slide, { zIndex: i + 1 });
-            if (i <= index) {
-                const depth = index - i;
-                const restRotation = i === index ? 0 : (i % 2 === 0 ? -1.4 : 1.4);
-                gsap.to(slide, {
-                    yPercent: 0,
-                    y: -depth * 14,
-                    scale: 1 - depth * 0.045,
-                    rotation: restRotation,
-                    autoAlpha: depth <= 3 ? Math.max(0.32, 1 - depth * 0.24) : 0,
-                    duration: dur,
-                    ease: 'power2.out',
-                    overwrite: 'auto',
-                });
-            } else {
-                gsap.to(slide, {
-                    yPercent: 110,
-                    y: 0,
-                    scale: 1.03,
-                    rotation: i % 2 === 0 ? -3 : 3,
-                    autoAlpha: 0,
-                    duration: dur,
-                    ease: 'power2.out',
-                    overwrite: 'auto',
-                });
-            }
-        });
-    };
-
-    const goToSlide = (targetIdx) => {
-        const clamped = Math.max(0, Math.min(maxIndex, targetIdx));
-        if (clamped === activeIndex) return;
-        activeIndex = clamped;
-        renderDeck(activeIndex);
-        syncUI(activeIndex);
-    };
-
-    const onPrev = () => goToSlide(activeIndex - 1);
-    const onNext = () => goToSlide(activeIndex + 1);
-    const onKeyDown = (event) => {
-        if (event.key === 'ArrowLeft') {
-            event.preventDefault();
-            onPrev();
-        } else if (event.key === 'ArrowRight') {
-            event.preventDefault();
-            onNext();
-        } else if (event.key === 'Home') {
-            event.preventDefault();
-            goToSlide(0);
-        } else if (event.key === 'End') {
-            event.preventDefault();
-            goToSlide(maxIndex);
-        }
-    };
-
-    let touchStartX = 0;
-    const onTouchStart = (e) => { touchStartX = e.touches[0].clientX; };
-    const onTouchEnd = (e) => {
-        const dx = e.changedTouches[0].clientX - touchStartX;
-        if (Math.abs(dx) > 40) {
-            if (dx < 0) onNext();
-            else onPrev();
-        }
-    };
-
-    prevBtn?.addEventListener('click', onPrev);
-    nextBtn?.addEventListener('click', onNext);
-    carousel.addEventListener('keydown', onKeyDown);
-    carousel.addEventListener('touchstart', onTouchStart, { passive: true });
-    carousel.addEventListener('touchend', onTouchEnd, { passive: true });
-
-    renderDeck(0, true);
-    syncUI(0);
-
-    return () => {
-        section.classList.remove('is-pinned-deck');
-        gsap.killTweensOf(slides);
-        gsap.set(slides, { clearProps: 'all' });
-        prevBtn?.removeEventListener('click', onPrev);
-        nextBtn?.removeEventListener('click', onNext);
-        carousel.removeEventListener('keydown', onKeyDown);
-        carousel.removeEventListener('touchstart', onTouchStart);
-        carousel.removeEventListener('touchend', onTouchEnd);
-    };
+    return cleanup;
 }

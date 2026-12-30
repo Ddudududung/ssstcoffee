@@ -614,7 +614,7 @@
             </div>
         </section>
 
-        {{-- ═══════════ 04 · GALERI (SCROLL-PINNED LAYERED DECK) ═══════════ --}}
+        {{-- ═══════════ 04 · GALERI (HORIZONTAL CAROUSEL) ═══════════ --}}
         <section id="gallery" class="section section-bg theme-light gallery" style="{{ $art('gallery') }}">
             <div class="section-art" aria-hidden="true"></div>
 
@@ -622,32 +622,16 @@
                 <div class="gallery-rail">
                     <div class="section-head__title">
                         <p class="eyebrow">Galeri</p>
-                        <h2 class="h1 js-lines">
-                            <span class="line"><span class="line__in">Momen-momen</span></span>
-                            <span class="line"><span class="line__in">di SSST.</span></span>
+                        <h2 class="h1 gallery-title js-lines">
+                            <span class="line"><span class="line__in">Momen-momen di SSST.</span></span>
                         </h2>
                         {!! $scribble !!}
-                    </div>
-
-                    <p class="body-2 gallery-rail__desc">Geser atau gunakan tombol panah untuk melihat momen lainnya.</p>
-
-                    <div class="gallery-controls">
-                        <p class="gallery-count" aria-live="polite"><span data-car-current>01</span><span class="sep">/</span><span data-car-total>01</span></p>
-                        <div class="gallery-progress" aria-hidden="true"><span data-car-progress></span></div>
-                        <div class="gallery-arrows">
-                            <button type="button" class="icon-btn" data-car-prev aria-label="Slide sebelumnya">{!! $icon('chev-left') !!}</button>
-                            <button type="button" class="icon-btn" data-car-next aria-label="Slide berikutnya">{!! $icon('chev-right') !!}</button>
-                        </div>
-                    </div>
-
-                    <div class="gallery-dots" data-car-dots role="group" aria-label="Pilih halaman galeri"></div>
-
-                    <div class="gallery-rail__foot">
-                        <a class="text-link" href="{{ $igUrl }}" target="_blank" rel="noopener">@ssstcoffee {!! $icon('arrow-up-right') !!}</a>
                     </div>
                 </div>
 
                 <div class="carousel gallery-deck" data-carousel role="region" aria-roledescription="carousel" aria-label="Galeri momen SSST" tabindex="0">
+                    <button type="button" class="gallery-nav gallery-nav--prev" data-car-prev aria-label="Slide sebelumnya">{!! $icon('chev-left') !!}</button>
+                    <button type="button" class="gallery-nav gallery-nav--next" data-car-next aria-label="Slide berikutnya">{!! $icon('chev-right') !!}</button>
                     <div class="carousel-track" data-car-track>
                         @forelse ($gallerySlides as $slide)
                             <a class="gallery-slide" href="{{ $slide['href'] }}" target="_blank" rel="noopener" draggable="false" data-car-slide>
@@ -685,6 +669,8 @@
                     </div>
                 </div>
             </div>
+
+            <div class="gallery-dots" data-car-dots role="group" aria-label="Pilih halaman galeri"></div>
         </section>
 
         {{-- ═══════════ 05 · CERITA ═══════════ --}}

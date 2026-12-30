@@ -6,7 +6,7 @@ import { gsap, initSmoothScroll, refreshWhenSettled } from './landing/core';
 import { initNav } from './landing/nav';
 import { initHeroIntro, initHeroTilt, initHotspots } from './landing/hero';
 import { initMenu } from './landing/menu';
-import { initGallery, initGalleryDeck } from './landing/gallery';
+import { initGallery } from './landing/gallery';
 import { initCart } from './landing/cart';
 import { initReveals, initScrollDriven, initDesktopScrollDriven, initMerch, initOutlets } from './landing/sections';
 
@@ -24,29 +24,20 @@ const motion = gsap.matchMedia();
 /* Smooth scroll + reveal + scrub animations on BOTH desktop & mobile. */
 motion.add('(prefers-reduced-motion: no-preference)', () => {
     const cleanupSmooth = initSmoothScroll();
+    const cleanupGallery = initGallery();
     initHeroIntro();
     initReveals();
     initScrollDriven();
 
     return () => {
+        cleanupGallery?.();
         cleanupSmooth?.();
     };
 });
 
-/* Desktop only: stacked-deck gallery (no scroll-pin) + pinned menu photo & drifts. */
+/* Desktop only: pinned menu photo & drifts. */
 motion.add('(prefers-reduced-motion: no-preference) and (min-width: 900px)', () => {
-    const cleanupGallery = initGalleryDeck();
-    const cleanupDesktopScroll = initDesktopScrollDriven();
-
-    return () => {
-        cleanupDesktopScroll?.();
-        cleanupGallery?.();
-    };
-});
-
-/* Mobile only: smooth horizontal carousel (NO GSAP pin). */
-motion.add('(prefers-reduced-motion: no-preference) and (max-width: 899px)', () => {
-    return initGallery();
+    return initDesktopScrollDriven();
 });
 
 motion.add('(prefers-reduced-motion: reduce)', () => {
