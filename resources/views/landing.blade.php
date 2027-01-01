@@ -35,6 +35,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>SSST Coffee</title>
+    <link rel="icon" type="image/png" href="{{ $logoUrl }}">
     <meta name="description" content="SSST Coffee, coffee companion di Bandung. Titik singgah buat ngopi setelah makan, setelah lari, atau sebelum pulang.">
     <meta name="theme-color" content="#111110">
     <meta property="og:type" content="website">

@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SSST Coffee - Coffee Companion / Lifestyle Compliment</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
     <meta name="description" content="Titik singgah buat ngopi. Menemani momen di sela aktivitas harian di Bandung. Nikmati menu kopi familiar dan merchandise resmi SSST via Tokopedia.">
     
     <!-- Open Graph / SEO -->
